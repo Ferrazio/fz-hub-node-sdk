@@ -1,0 +1,73 @@
+name: Publish
+
+# Publica no npm quando a tag vX.Y.Z chega ao fz-hub-node-sdk, por trusted
+# publishing (OIDC): sem token guardado. O npmjs só aceita este arquivo, deste
+# repositório, no environment Production (liberado só para tags v*).
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    name: npm
+    if: github.repository == 'Ferrazio/fz-hub-node-sdk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: Production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag igual à versão do pacote
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "A tag $GITHUB_REF_NAME não bate com a versão $v do package.json." >&2
+            exit 1
+          fi
+
+      - name: Instalar (lockfile congelado, sem scripts de terceiros)
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Versão ainda não publicada
+        id: check
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          if npm view "fz-hub-node-sdk@$v" version >/dev/null 2>&1; then
+            echo "fz-hub-node-sdk@$v já está no npm."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: npm com trusted publishing (>= 11.5.1)
+        if: steps.check.outputs.skip != '1'
+        run: |
+          v="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$v" | sort -V | head -1)" != 11.5.1 ]; then
+            echo "npm $v não publica por OIDC; precisa de 11.5.1 ou mais." >&2
+            exit 1
+          fi
+
+      - name: Publicar
+        if: steps.check.outputs.skip != '1'
+        run: npm publish --provenance --access public --tag latest
