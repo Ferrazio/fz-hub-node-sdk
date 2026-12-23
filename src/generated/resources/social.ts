@@ -35,9 +35,7 @@ export class SocialAiAgentsResource extends Resource {
   /**
    * Liga o agente.
    *
-   * Ligar põe um programa para falar com cliente em nome da empresa, então a
-   * rota está no step-up MFA da borda, como as de dinheiro: sessão de login
-   * sem o segundo fator recebe `428` antes de chegar ao serviço. A chave de
+   * A chave de
    * API é isenta, como nas rotas de dinheiro: ela chega com o MFA dado como
    * cumprido e liga o agente quando a ação está no escopo dela. A
    * recusa da chave com `403` vale só para credencial e privilégio, e ligar o agente não é nenhum dos dois. O serviço exige ao menos uma
@@ -347,7 +345,7 @@ export class SocialAiKnowledgeResource extends Resource {
   /**
    * Sobe um arquivo para a base.
    *
-   * O arquivo chega em base64 dentro do JSON e é decodificado AQUI, na borda:
+   * O arquivo chega em base64 dentro do JSON e é decodificado na chegada:
    * base64 torto ou arquivo acima de 10 MiB é `422` sem tocar o serviço. O
    * serviço guarda o original no Files e converte o arquivo em Markdown na hora
    * (texto, Markdown, PDF com texto, DOCX, PPTX), pela extensão do `name`; PDF
@@ -1117,7 +1115,7 @@ export class SocialPublicResource extends Resource {
   }
 
   /**
-   * O estado da faixa da live (`#0000057`). Sem sessão: a credencial é o
+   * O estado da faixa da live. Sem sessão: a credencial é o
    * token no cabeçalho `X-Social-Live`.
    *
    * Token ausente, desconhecido ou girado responde `404`. Nunca leva dado de conta nem de cliente.
@@ -1148,7 +1146,7 @@ export class SocialPublicResource extends Resource {
   }
 
   /**
-   * A faixa da live ao vivo (`#0000057`): SSE com um aviso por
+   * A faixa da live ao vivo: SSE com um aviso por
    * mudança. A conferência do módulo é feita no primeiro aviso; enquanto ele
    * não chega, nada sai.
    *
@@ -1370,7 +1368,7 @@ export class SocialResource extends Resource {
   readonly public = new SocialPublicResource(this._http);
 
   /**
-   * Acrescenta uma peça do catálogo à live (`#0000057`).
+   * Acrescenta uma peça do catálogo à live.
    *
    * Nome e preço vêm do catálogo. Código repetido na mesma live responde `409`.
    *
@@ -1726,7 +1724,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * Encerra a live (`#0000057`). A faixa passa a mostrar `ended` e os
+   * Encerra a live. A faixa passa a mostrar `ended` e os
    * comentários deixam de virar mensagem.
    *
    * Encerrar de novo uma live já encerrada não muda nada.
@@ -1889,7 +1887,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * Uma live com as peças (`#0000057`).
+   * Uma live com as peças.
    *
    * Vem a sessão com as peças ativas. O token da faixa não volta aqui.
    *
@@ -2267,7 +2265,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * Os pedidos da live (`#0000057`), com o desfecho da mensagem privada.
+   * Os pedidos da live, com o desfecho da mensagem privada.
    *
    * Até 500, do mais novo ao mais antigo.
    *
@@ -2282,7 +2280,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * As lives de uma conexão (`#0000057`).
+   * As lives de uma conexão.
    *
    * Até 50, da mais nova à mais antiga. O token da faixa não volta aqui.
    *
@@ -2515,8 +2513,7 @@ export class SocialResource extends Resource {
   /**
    * A volta da janela da Meta. **Sem sessão.**
    *
-   * Quem chega aqui é o navegador vindo da Meta, e o tenant sai da linha
-   * amarrada ao `state`, lá dentro, nunca de nada que o gateway leia. O destino
+   * O destino
    * do `303` vem da configuração do serviço: esta rota não é redirecionador
    * aberto. Desde ela só guarda o código e entrega o bilhete; quem
    * troca é `finish_meta_login`, com a sessão de quem abriu o login.
@@ -2606,10 +2603,7 @@ export class SocialResource extends Resource {
   /**
    * Andamento de um pedido de privacidade. **Sem sessão.**
    *
-   * É a URL que a Meta guarda e que a pessoa abre. A resposta diz em que pé o
-   * pedido está e nada mais: sem o id dela na Meta e sem quantas conexões
-   * existiam, porque um código que devolvesse isso viraria um oráculo sobre quem
-   * pediu exclusão de dados.
+   * É a URL que a Meta guarda e que a pessoa abre.
    *
    * `GET /v1/social/meta/data-deletion/{code}` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -2656,7 +2650,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * Tira uma peça da live (`#0000057`). Os pedidos dela ficam no histórico.
+   * Tira uma peça da live. Os pedidos dela ficam no histórico.
    *
    * Responde com a live e as peças que sobraram.
    *
@@ -2797,7 +2791,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * Gira o token da faixa (`#0000057`): o link antigo para de abrir e as
+   * Gira o token da faixa: o link antigo para de abrir e as
    * faixas abertas com ele se fecham.
    *
    * O token novo volta na resposta. Live encerrada responde `412`.
@@ -3045,7 +3039,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * Escolhe a peça em destaque na faixa (`#0000057`).
+   * Escolhe a peça em destaque na faixa.
    *
    * O preço da peça é renovado pelo catálogo quando possível. Live encerrada responde `412`.
    *
@@ -3173,7 +3167,7 @@ export class SocialResource extends Resource {
   }
 
   /**
-   * Abre a live de uma conexão do Instagram (`#0000057`).
+   * Abre a live de uma conexão do Instagram.
    *
    * Uma ativa por conexão. Enquanto ela vale, comentário de live com o código
    * de uma peça vira mensagem privada com o link, uma por pessoa por live.

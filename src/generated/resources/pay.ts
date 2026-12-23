@@ -685,8 +685,7 @@ export class PayAcquiringResource extends Resource {
   /**
    * Consulta uma cobrança por id - polling de status do checkout síncrono.
    *
-   * Tenant-scoped no backend: id desconhecido ou de outro tenant devolve `404`
-   * (anti-enumeração), nunca confirma existência cruzada.
+   * Tenant-scoped na API: id desconhecido ou de outro tenant devolve `404`, nunca confirma existência cruzada.
    *
    * `GET /v1/pay/charges/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -761,12 +760,9 @@ export class PayAcquiringResource extends Resource {
   }
 
   /**
-   * Consulta um recipient por id (tenant-scoped, anti-enumeração).
+   * Consulta um recipient por id.
    *
    * Consulta um recebedor por id, dentro do escopo do tenant da sessão.
-   *
-   * Id de outro tenant é indistinguível de id inexistente: as duas respostas são a
-   * mesma, para que a rota não sirva de oráculo de existência.
    *
    * `GET /v1/pay/recipients/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -1081,9 +1077,6 @@ export class PayAcquiringResource extends Resource {
    * dentro da conta conectada e ficam lá - depois disto o lojista tem **duas**
    * contas: a antiga com todo o passado (viva, legível e estornável) e a nova
    * com o futuro. A resposta traz as duas.
-   *
-   * A conta nova nasce `pending`: o gate fail-closed só libera emissão depois
-   * que o adquirente confirmar, e no caso da Stripe o lojista ainda refaz o KYC.
    * Entre a migração e a confirmação **ele não emite** - é deliberado.
    *
    * `POST /v1/pay/recipients/{id}/migrate`
@@ -1398,8 +1391,7 @@ export class PayAcquiringResource extends Resource {
    * `[DEV-ONLY]` Simula o pagamento de uma cobrança - fecha o loop do checkout PIX
    * sem um PSP/banco real, reusando a MESMA liquidação do webhook de produção.
    *
-   * Gated no backend por `EnvCapability::SandboxScenarios`: ausente
-   * de produção) a chamada retorna `422`. Idempotente: re-simular uma cobrança já
+   * Idempotente: re-simular uma cobrança já
    * paga devolve-a sem reliquidar. Pix e boleto expirados, cancelados ou
    * recusados aceitam o pagamento tardio, como o aviso real.
    *
@@ -1437,7 +1429,7 @@ export class PayAcquiringResource extends Resource {
   /**
    * Cadastra a empresa do tenant no adquirente e abre a conta.
    *
-   * O IP do aceite é o de quem chama, como o gateway o viu.
+   * O IP do aceite é o de quem chama, como a API o viu.
    *
    * `POST /v1/pay/acquiring/holder-account`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -1469,7 +1461,7 @@ export class PayAcquiringResource extends Resource {
 export interface PayApprovalFlowsListQuery {
   /** Filtro por organização */
   organization_id?: string;
-  /** Tamanho da página (0 = default do backend) */
+  /** Tamanho da página (0 = padrão da API) */
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
@@ -1482,8 +1474,7 @@ export class PayApprovalFlowsResource extends Resource {
    *
    * Retorna `200 OK` com uma entrada por etapa. Para etapas por cargo, `member_ids`
    * traz os titulares resolvidos; `role_unresolved == true` quando a expansão volta
-   * vazia (resolução adiada no bloco standalone). tenant/org vêm do
-   * `RequestContext`.
+   * vazia (resolução adiada no bloco standalone).
    *
    * `GET /v1/pay/approval-flows/{id}/approvers`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -1498,8 +1489,7 @@ export class PayApprovalFlowsResource extends Resource {
   /**
    * Cria um Fluxo de Aprovação.
    *
-   * Retorna `201 Created` com o `ApprovalFlowDto`. tenant_id é injetado pelo
-   * gateway via `RequestContext` - nunca vem do body.
+   * Retorna `201 Created` com o `ApprovalFlowDto`.
    *
    * `POST /v1/pay/approval-flows`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -1530,8 +1520,7 @@ export class PayApprovalFlowsResource extends Resource {
   /**
    * Lista Fluxos de Aprovação do tenant com paginação por cursor.
    *
-   * Retorna `200 OK` com `ApprovalFlowsListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `ApprovalFlowsListDto`.
    *
    * `GET /v1/pay/approval-flows`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -1569,8 +1558,8 @@ export class PayApprovalFlowsResource extends Resource {
   }
 
   /**
-   * Edita um Fluxo de Aprovação **preservando o id** (MA16). Permissão
-   * `pay.aprovacoes.fluxo.update` aplicada na borda.
+   * Edita um Fluxo de Aprovação **preservando o id**. Permissão
+   * `pay.aprovacoes.fluxo.update`.
    *
    * Recriar era a única saída e quebrava o vínculo com instâncias já submetidas.
    *
@@ -1603,9 +1592,7 @@ export class PayApprovalInstancesResource extends Resource {
   /**
    * Registra uma decisão (approve/reject) numa etapa e avança a instância.
    *
-   * Retorna `200 OK` com o `ApprovalInstanceDto` recarregado. Quem decide é o
-   * member autenticado, resolvido pelo backend a partir do `RequestContext` -
-   * nunca vem do body.
+   * Retorna `200 OK` com o `ApprovalInstanceDto` recarregado.
    *
    * `POST /v1/pay/approval-steps/{step_instance_id}/decide`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -1638,8 +1625,7 @@ export class PayApprovalInstancesResource extends Resource {
    * Lista instâncias de aprovação do tenant (mais recentes primeiro) com paginação
    * por cursor e filtro opcional de status.
    *
-   * Retorna `200 OK` com `ApprovalInstancesListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `ApprovalInstancesListDto`.
    *
    * `GET /v1/pay/approval-instances`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -1664,8 +1650,7 @@ export class PayApprovalInstancesResource extends Resource {
    * Submete um título a um Fluxo de Aprovação (cria a instância de execução).
    *
    * Retorna `201 Created` com o `ApprovalInstanceDto` (com as etapas
-   * materializadas). tenant_id e quem submete são injetados pelo gateway via
-   * `RequestContext` - nunca vêm do body.
+   * materializadas).
    *
    * `POST /v1/pay/approval-instances`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -1682,7 +1667,7 @@ export class PayApprovalInstancesResource extends Resource {
 export interface PayBankAccountsListQuery {
   /** Filtro por organização */
   organization_id?: string;
-  /** Tamanho da página (0/ausente = default do backend) */
+  /** Tamanho da página (0/ausente = padrão da API) */
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
@@ -1693,8 +1678,7 @@ export class PayBankAccountsResource extends Resource {
   /**
    * Cadastra uma Conta bancária.
    *
-   * Retorna `201 Created` com o `BankAccountDto`. tenant_id é injetado pelo
-   * gateway via `RequestContext` - nunca vem do body.
+   * Retorna `201 Created` com o `BankAccountDto`.
    *
    * `POST /v1/pay/bank-accounts`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -1954,8 +1938,7 @@ export class PayBusinessUnitsResource extends Resource {
   /**
    * Cria uma Unidade de Negócio.
    *
-   * Retorna `201 Created` com o `BusinessUnitDto`. tenant_id é injetado pelo
-   * gateway via `RequestContext` - nunca vem do body.
+   * Retorna `201 Created` com o `BusinessUnitDto`.
    *
    * `POST /v1/pay/business-units`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -1986,8 +1969,7 @@ export class PayBusinessUnitsResource extends Resource {
   /**
    * Lista Unidades de Negócio do tenant com paginação por cursor.
    *
-   * Retorna `200 OK` com `BusinessUnitsListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `BusinessUnitsListDto`.
    *
    * `GET /v1/pay/business-units`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -2040,7 +2022,7 @@ export interface PayCategoriesCategoryQuery {
 export interface PayCategoriesListQuery {
   /** Filtro por organização */
   organization_id?: string;
-  /** Tamanho da página (0/ausente = default do backend) */
+  /** Tamanho da página (0/ausente = padrão da API) */
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
@@ -2070,8 +2052,7 @@ export class PayCategoriesResource extends Resource {
   /**
    * Cria uma Categoria de lançamento.
    *
-   * Retorna `201 Created` com o `CategoryDto`. tenant_id é injetado pelo gateway
-   * via `RequestContext` - nunca vem do body.
+   * Retorna `201 Created` com o `CategoryDto`.
    *
    * `POST /v1/pay/categories`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2102,8 +2083,7 @@ export class PayCategoriesResource extends Resource {
   /**
    * Lista Categorias do tenant com paginação por cursor.
    *
-   * Retorna `200 OK` com `CategoriesListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `CategoriesListDto`.
    *
    * `GET /v1/pay/categories`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -2163,7 +2143,7 @@ export class PayChargeInstructionsResource extends Resource {
   /**
    * Remove a Instrução de cobrança de uma forma de pagamento. O `{id}` da URL é
    * a string da forma de cobrança (chave natural do upsert - não há Snowflake).
-   * Permissão `pay.configuracoes.instrucao-cobranca.manage` aplicada na borda.
+   * Permissão `pay.configuracoes.instrucao-cobranca.manage`.
    *
    * Remove a instrução daquela forma de pagamento. Cobranças já emitidas mantêm o
    * texto que receberam.
@@ -2184,7 +2164,7 @@ export class PayChargeInstructionsResource extends Resource {
 
   /**
    * Lista as Instruções de cobrança do escopo (uma por forma de pagamento).
-   * Permissão `pay.configuracoes.instrucao-cobranca.read` aplicada na borda.
+   * Permissão `pay.configuracoes.instrucao-cobranca.read`.
    *
    * Lista as instruções do escopo, uma por forma de pagamento.
    *
@@ -2212,7 +2192,7 @@ export class PayChargeInstructionsResource extends Resource {
 
   /**
    * Grava (upsert) a Instrução de cobrança de uma forma de pagamento. Permissão
-   * `pay.configuracoes.instrucao-cobranca.manage` aplicada na borda. tenant_id injetado pelo gateway.
+   * `pay.configuracoes.instrucao-cobranca.manage`.
    *
    * Grava, criando ou substituindo, a instrução de cobrança de uma forma de
    * pagamento: o texto que o pagador lê no boleto ou no comprovante.
@@ -2245,7 +2225,7 @@ export interface PayChargeTermsTemplatesListQuery {
 export class PayChargeTermsTemplatesResource extends Resource {
   /**
    * Cria uma Condição de cobrança. Permissão
-   * `pay.configuracoes.condicoes-cobranca.manage` aplicada na borda. tenant_id injetado pelo gateway.
+   * `pay.configuracoes.condicoes-cobranca.manage`.
    *
    * Cria o modelo de condição de cobrança do tenant: multa, juros, desconto e
    * carência que serão sugeridos na emissão.
@@ -2329,7 +2309,7 @@ export class PayChargeTermsTemplatesResource extends Resource {
   /**
    * Altera parcialmente uma Condição de cobrança. **Não** reescreve cobrança já
    * emitida: os valores foram copiados na emissão. Permissão
-   * `pay.configuracoes.condicoes-cobranca.manage` aplicada na borda.
+   * `pay.configuracoes.condicoes-cobranca.manage`.
    *
    * Atualização parcial do modelo. **Não** reescreve cobrança já emitida, porque os
    * valores foram copiados no momento da emissão.
@@ -2374,7 +2354,6 @@ export class PayChartOfAccountsResource extends Resource {
    *
    * Retorna `201 Created` com o `ChartAccountDto`.
    * Retorna `409 Conflict` se o `code` já existe no escopo.
-   * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/chart-of-accounts`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2390,7 +2369,7 @@ export class PayChartOfAccountsResource extends Resource {
    * Remove uma conta contábil via soft-delete.
    *
    * A conta não é apagada fisicamente - é marcada como inativa. Contas com
-   * lançamentos existentes podem ser bloqueadas pelo backend. Retorna `204 No
+   * lançamentos existentes podem ser bloqueadas pela API. Retorna `204 No
    * Content` em sucesso. Retorna `404` se não encontrada.
    *
    * `DELETE /v1/pay/chart-of-accounts/{id}`
@@ -2406,8 +2385,7 @@ export class PayChartOfAccountsResource extends Resource {
   /**
    * Lista contas contábeis do Plano de Contas com paginação por cursor.
    *
-   * Retorna `200 OK` com `ChartAccountsListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext` - o backend filtra pelo `tenant_id` automaticamente.
+   * Retorna `200 OK` com `ChartAccountsListDto`.
    *
    * `GET /v1/pay/chart-of-accounts`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -2931,7 +2909,6 @@ export class PayCostCentersResource extends Resource {
    *
    * Retorna `201 Created` com o `CostCenterDto`.
    * Retorna `409 Conflict` se o `code` já existe no escopo.
-   * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/cost-centers`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2962,8 +2939,7 @@ export class PayCostCentersResource extends Resource {
   /**
    * Lista Centros de Custo do tenant com paginação por cursor.
    *
-   * Retorna `200 OK` com `CostCentersListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `CostCentersListDto`.
    *
    * `GET /v1/pay/cost-centers`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -3048,7 +3024,7 @@ export class PayCreditPolicyResource extends Resource {
 
   /**
    * Define (upsert) a Política de crédito do escopo.
-   * Requer `pay.configuracoes.politica-credito.manage`. tenant_id injetado pelo gateway.
+   * Requer `pay.configuracoes.politica-credito.manage`.
    *
    * Grava, criando ou substituindo, a política de crédito do escopo: os limites que
    * decidem se um cliente pode comprar a prazo.
@@ -3135,7 +3111,6 @@ export interface PayDashboardsPayablesAgingQuery {
 
 /** Query of `GET /v1/pay/dashboards/position`. */
 export interface PayDashboardsPositionQuery {
-  /** Organização (default: do RequestContext) */
   organization_id?: string;
   /** Escopo (`own` default, `subtree`) */
   org_scope?: S.PayOrgScope;
@@ -3436,7 +3411,7 @@ export class PayFinancialAccountsResource extends Resource {
   /**
    * Fecha uma conta gráfica (transição para status `closed`).
    *
-   * Operação irreversível - o backend rejeita wallets ativas na conta.
+   * Operação irreversível - a API rejeita wallets ativas na conta.
    * Retorna `204 No Content` em sucesso.
    * Retorna `404` se a conta não existir ou não pertencer ao tenant.
    *
@@ -3455,7 +3430,6 @@ export class PayFinancialAccountsResource extends Resource {
    *
    * Retorna `201 Created` com o `FinancialAccountDto`.
    * Retorna `409 Conflict` se viola unicidade de conta padrão.
-   * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/financial-accounts`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -3472,8 +3446,6 @@ export class PayFinancialAccountsResource extends Resource {
    *
    * Retorna `200 OK` com `FinancialAccountDto`.
    * Retorna `404 Not Found` se não existir ou não pertencer ao tenant.
-   * A validação de escopo multi-tenant é feita pelo backend - o `tenant_id`
-   * no `RequestContext` garante isolamento.
    *
    * `GET /v1/pay/financial-accounts/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -3488,8 +3460,6 @@ export class PayFinancialAccountsResource extends Resource {
   /**
    * Lista contas gráficas do tenant com paginação por cursor (keyset).
    *
-   * Escopo do tenant é garantido pelo `RequestContext` - o backend filtra
-   * automaticamente pelo `tenant_id` sem necessidade de parâmetro explícito.
    * Retorna `200 OK` com `FinancialAccountsListDto`.
    *
    * `GET /v1/pay/financial-accounts`
@@ -3629,7 +3599,7 @@ export class PayFinancialSettingsResource extends Resource {
   /**
    * Consulta a Configuração financeira de atraso resolvida para o escopo
    * (org→tenant). `found = false` quando nenhum escopo tem configuração.
-   * Permissão `pay.configuracoes.config-financeira.read` aplicada na borda.
+   * Permissão `pay.configuracoes.config-financeira.read`.
    *
    * Devolve a configuração **já resolvida** para o escopo, aplicando a precedência
    * organização sobre tenant, para que o cliente não reimplemente a cascata.
@@ -3671,9 +3641,7 @@ export class PayFinancialSettingsResource extends Resource {
    * pagamento, com a tarifa de cada um.
    *
    * O preço vem junto porque escolher adquirente é escolher custo, e uma lista sem
-   * tarifa faria a escolha parecer indiferente. O filtro é o mesmo da emissão
-   * (capacidade, moeda, método e dono da credencial): opção que apareceria aqui e
-   * não seria escolhida na emissão é defeito, e já aconteceu.
+   * tarifa faria a escolha parecer indiferente.
    *
    * `GET /v1/pay/financial-settings/acquiring-options`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -3735,7 +3703,7 @@ export class PayFinancialSettingsResource extends Resource {
   /**
    * Grava (upsert) a Configuração financeira de atraso do escopo - override da
    * organização sobre o tenant. Permissão
-   * `pay.configuracoes.config-financeira.manage` aplicada na borda. tenant_id injetado pelo gateway.
+   * `pay.configuracoes.config-financeira.manage`.
    *
    * Grava a configuração de atraso do escopo: multa, juros e carência aplicados a
    * título vencido.
@@ -3817,7 +3785,7 @@ export interface PayFiscalDispatchListQuery {
 /** Routes tagged `pay · fiscal-dispatch`. */
 export class PayFiscalDispatchResource extends Resource {
   /**
-   * Cria uma Agenda de envio ao contador. tenant_id injetado pelo gateway.
+   * Cria uma Agenda de envio ao contador.
    *
    * Cria a agenda de envio de documentos fiscais ao contador: o que enviar, para
    * quem e em que periodicidade.
@@ -3890,8 +3858,7 @@ export class PayFiscalPeriodsResource extends Resource {
   /**
    * Fecha a competência de um mês para a organização (upsert idempotente).
    *
-   * Retorna `200 OK` com o `FiscalPeriodDto`. tenant_id e member_id vêm do
-   * `RequestContext` - nunca do body.
+   * Retorna `200 OK` com o `FiscalPeriodDto`.
    *
    * `POST /v1/pay/fiscal-periods/close`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3907,7 +3874,7 @@ export class PayFiscalPeriodsResource extends Resource {
    * Fecha a competência de um intervalo de datas arbitrário (período flexível).
    *
    * Retorna `200 OK` com o `FiscalPeriodDto` (com `name`/`start_date`/`end_date`
-   * preenchidos). tenant_id e member_id vêm do `RequestContext` - nunca do body.
+   * preenchidos).
    *
    * `POST /v1/pay/fiscal-periods/range`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3922,7 +3889,7 @@ export class PayFiscalPeriodsResource extends Resource {
   /**
    * Lista períodos fiscais do escopo com paginação por cursor (mais recentes primeiro).
    *
-   * Escopo do tenant é garantido pelo `RequestContext`. Retorna `200 OK` com
+   * Retorna `200 OK` com
    * `FiscalPeriodsListDto`.
    *
    * `GET /v1/pay/fiscal-periods`
@@ -3965,7 +3932,7 @@ export class PayFiscalPeriodsResource extends Resource {
 export interface PayFiscalPlansListQuery {
   /** Filtro por organização */
   organization_id?: string;
-  /** Tamanho da página (clampado no backend) */
+  /** Tamanho da página (clampado na API) */
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
@@ -3974,7 +3941,7 @@ export interface PayFiscalPlansListQuery {
 /** Routes tagged `pay · fiscal-plans`. */
 export class PayFiscalPlansResource extends Resource {
   /**
-   * Cria um Plano fiscal. tenant_id injetado pelo gateway.
+   * Cria um Plano fiscal.
    *
    * Cria o plano fiscal do tenant: regime tributário e impostos ativos, com
    * vigência.
@@ -4190,7 +4157,7 @@ export interface PayHoldingListQuery {
 /** Routes tagged `pay · holding`. */
 export class PayHoldingResource extends Resource {
   /**
-   * Cria um Pagamento a sócio. tenant_id injetado pelo gateway.
+   * Cria um Pagamento a sócio.
    *
    * Registra um pagamento a sócio: pró-labore, distribuição de lucros ou remessa à
    * holding.
@@ -4312,8 +4279,7 @@ export class PayLedgerResource extends Resource {
   /**
    * Lista as operações financeiras do tenant com paginação por cursor e filtros.
    *
-   * Fonte direta (tabela `pay_financial_operations`) - não reconstrói de extratos,
-   * então inclui operações cujas pernas caem só em wallets externas. Ordem
+   * Ordem
    * decrescente por id (mais recentes primeiro). Filtros opcionais: organização
    * (as operações de escopo tenant - org `NULL`, ex. liquidações de PSP - sempre
    * entram), carteira, pessoa, adquirente, tipo e intervalo de datas. Cada item
@@ -4346,7 +4312,6 @@ export class PayLedgerResource extends Resource {
    * lançado pela mesma `idempotency_key`. Retorna `412 Precondition Failed` em
    * saldo insuficiente ou transição de estado inválida e `422` se as entradas
    * não somam zero.
-   * tenant_id é injetado pelo gateway via `RequestContext`, nunca vem do body.
    *
    * `POST /v1/pay/operations`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -4399,7 +4364,7 @@ export class PayLedgerResource extends Resource {
    *
    * Linhas são retornadas em ordem decrescente de `id` (mais recentes primeiro);
    * o cursor avança para o passado. `running_balance` em cada linha representa o
-   * saldo acumulado calculado via window function pelo backend - independe da
+   * saldo acumulado calculado via window function pela API - independe da
    * página. Retorna `200 OK` com `StatementResponseDto` (`next_page_token` vazio
    * = última página). Retorna `404` se a wallet não existir ou não pertencer ao
    * tenant.
@@ -4611,8 +4576,7 @@ export class PayPayablesResource extends Resource {
   /**
    * Cancela um título a pagar (transição para status `canceled`).
    *
-   * Só é permitido em títulos com status `open` ou `overdue`. O backend rejeita
-   * cancelamento em status terminal (`paid`) com `FAILED_PRECONDITION`.
+   * Só é permitido em títulos com status `open` ou `overdue`.
    * Retorna `204 No Content` em sucesso.
    *
    * `POST /v1/pay/payables/{id}/cancel`
@@ -4648,7 +4612,6 @@ export class PayPayablesResource extends Resource {
    * Cria um novo título a pagar com status inicial `open`.
    *
    * Retorna `201 Created` com o `AccountsPayableDto`.
-   * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/payables`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
@@ -4663,8 +4626,7 @@ export class PayPayablesResource extends Resource {
   /**
    * Cria uma série de pagamentos recorrente: N títulos a pagar de valor fixo.
    *
-   * Retorna `201 Created` com o grupo + os títulos gerados. tenant_id é injetado
-   * pelo gateway via `RequestContext` - nunca vem do body.
+   * Retorna `201 Created` com o grupo + os títulos gerados.
    *
    * `POST /v1/pay/payables/series`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
@@ -4727,8 +4689,6 @@ export class PayPayablesResource extends Resource {
    * Recupera um título a pagar pelo Snowflake (tenant-scoped).
    *
    * Retorna `200 OK` com `AccountsPayableDto`.
-   * Retorna `404 Not Found` se não existir ou não pertencer ao tenant - o
-   * isolamento multi-tenant é garantido pelo `RequestContext`.
    *
    * `GET /v1/pay/payables/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -4775,8 +4735,7 @@ export class PayPayablesResource extends Resource {
   /**
    * Lista títulos a pagar do tenant com paginação por cursor.
    *
-   * Retorna `200 OK` com `PayablesListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `PayablesListDto`.
    *
    * `GET /v1/pay/payables`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -4951,7 +4910,7 @@ export interface PayPaymentConditionsListQuery {
 export class PayPaymentConditionsResource extends Resource {
   /**
    * Cria uma Condição de pagamento. Permissão
-   * `pay.configuracoes.condicao-pagamento.create` aplicada na borda. tenant_id injetado pelo gateway.
+   * `pay.configuracoes.condicao-pagamento.create`.
    *
    * Cria uma condição de pagamento do tenant: o padrão de vencimentos em dias e os
    * percentuais de cada parcela.
@@ -4970,7 +4929,7 @@ export class PayPaymentConditionsResource extends Resource {
 
   /**
    * Remove uma Condição de pagamento. Permissão
-   * `pay.configuracoes.condicao-pagamento.delete` aplicada na borda.
+   * `pay.configuracoes.condicao-pagamento.delete`.
    *
    * Remove a condição do cadastro.
    *
@@ -4989,7 +4948,7 @@ export class PayPaymentConditionsResource extends Resource {
 
   /**
    * Lista Condições de pagamento do tenant com paginação por cursor. Permissão
-   * `pay.configuracoes.condicao-pagamento.read` aplicada na borda.
+   * `pay.configuracoes.condicao-pagamento.read`.
    *
    * Lista as condições de pagamento do tenant com paginação por cursor opaco.
    *
@@ -5013,8 +4972,8 @@ export class PayPaymentConditionsResource extends Resource {
   }
 
   /**
-   * Edita uma Condição de pagamento **preservando o id** (MA02). Permissão
-   * `pay.configuracoes.condicao-pagamento.update` aplicada na borda.
+   * Edita uma Condição de pagamento **preservando o id**. Permissão
+   * `pay.configuracoes.condicao-pagamento.update`.
    *
    * Antes disto, corrigir um nome exigia apagar e recriar - e o id novo não é o
    * que os títulos já emitidos referenciam.
@@ -5058,10 +5017,6 @@ export class PayPortalResource extends Resource {
 
   /**
    * Fecha a sessão do portal. **Sem sessão de operador**: o portão é o token.
-   *
-   * Sair duas vezes devolve `200` com `closed = false`, e token inexistente
-   * devolve o mesmo corpo: distinguir os casos entregaria a quem sonda que
-   * aquele token um dia existiu (T10).
    *
    * `POST /v1/pay/public/portal/logout` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -5113,9 +5068,7 @@ export class PayPortalResource extends Resource {
   /**
    * Troca o bilhete pela sessão do portal. **Servidor-a-servidor**.
    *
-   * ⚠️ O bilhete vale **uma vez** e por 60 segundos. Trocar duas vezes é recusa,
-   * não retentativa: um endereço que continua abrindo a conta de alguém depois de
-   * encaminhado é o modelo de ameaça inteiro num objeto só.
+   * ⚠️ O bilhete vale **uma vez** e por 60 segundos.
    *
    * `POST /v1/pay/portal/handoff/{ticket}`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -5134,9 +5087,7 @@ export class PayPortalResource extends Resource {
    * primeira tela do portal os mostra: três rotas fariam a página emitir três
    * requisições com o mesmo token e falhar pela metade quando uma delas caísse.
    *
-   * 🚨 **A pessoa sai da sessão, nunca do pedido.** Não existe `person_id` aqui,
-   * e a ausência é o controle: com ele, qualquer sessão válida leria a conta de
-   * qualquer assinante do tenant (ameaça `T5`).
+   * 🚨 **A pessoa sai da sessão, nunca do pedido.**
    *
    * `GET /v1/pay/public/portal/account` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -5227,7 +5178,7 @@ export class PayPortalResource extends Resource {
   /**
    * Passo 1 da entrada por posse: manda o código ao e-mail do **cadastro**.
    *
-   * O handoff só existe quando o backend do lojista está de
+   * O handoff só existe quando a API do lojista está de
    * pé e tem a pessoa logada na loja dele. Fora disso o assinante não tem porta
    * nenhuma: é ele quem paga a assinatura todo mês e é ele quem não consegue
    * cancelá-la. Esta é a porta dele.
@@ -5268,10 +5219,7 @@ export class PayPortalResource extends Resource {
   /**
    * Passo 1 da troca de e-mail ou telefone: manda o código ao canal **antigo**.
    *
-   * 🚨 **O código nunca vai para o `new_value`.** Mandá-lo ao endereço que a
-   * pessoa acabou de digitar seria pedir ao atacante que confirmasse o próprio
-   * endereço: o controle deixaria de existir mantendo toda a aparência de
-   * existir.
+   * 🚨 **O código nunca vai para o `new_value`.**
    *
    * `POST /v1/pay/public/portal/contact/step-up` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -5354,11 +5302,6 @@ export class PayPortalResource extends Resource {
 
   /**
    * Corrige **nome e endereço** do cadastro.
-   *
-   * ⚠️ **Sem código, e a diferença para a troca de canal é deliberada**: nome e
-   * endereço não dão acesso a nada, e exigir um código para corrigir o número da
-   * casa treinaria o assinante a pedir e digitar códigos por rotina, que é o
-   * hábito de que o golpe do `T9` precisa.
    *
    * 🚨 **Mas entra na trilha e avisa o e-mail do cadastro**: o nome é
    * o que o atendimento usa para reconhecer a pessoa, e o endereço é para onde a
@@ -5750,7 +5693,7 @@ export class PayReceivablesResource extends Resource {
    * Aplica encargos (juros, multa, desconto) a um título a receber.
    *
    * Atualiza os campos de encargo sem realizar a baixa. O campo `amount` é
-   * recalculado pelo backend. Retorna `200 OK` com o `AccountsReceivableDto`.
+   * recalculado pela API. Retorna `200 OK` com o `AccountsReceivableDto`.
    *
    * `POST /v1/pay/receivables/{id}/interest-fine`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
@@ -5787,8 +5730,7 @@ export class PayReceivablesResource extends Resource {
   /**
    * Cancela um título a receber (transição para status `canceled`).
    *
-   * Só é permitido em títulos com status `open` ou `overdue`. O backend rejeita
-   * cancelamento em status terminal (`paid`, `refunded`) com `FAILED_PRECONDITION`.
+   * Só é permitido em títulos com status `open` ou `overdue`.
    * Retorna `204 No Content` em sucesso.
    *
    * `POST /v1/pay/receivables/{id}/cancel`
@@ -5824,7 +5766,6 @@ export class PayReceivablesResource extends Resource {
    * Cria um novo título a receber com status inicial `open`.
    *
    * Retorna `201 Created` com o `AccountsReceivableDto`.
-   * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/receivables`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
@@ -5839,8 +5780,7 @@ export class PayReceivablesResource extends Resource {
   /**
    * Cria uma série de cobranças recorrente: N títulos a receber de valor fixo.
    *
-   * Retorna `201 Created` com o grupo + os títulos gerados. tenant_id é injetado
-   * pelo gateway via `RequestContext`, nunca vem do body.
+   * Retorna `201 Created` com o grupo + os títulos gerados.
    *
    * `POST /v1/pay/receivables/series`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
@@ -5884,8 +5824,6 @@ export class PayReceivablesResource extends Resource {
    * Recupera um título a receber pelo Snowflake (tenant-scoped).
    *
    * Retorna `200 OK` com `AccountsReceivableDto`.
-   * Retorna `404 Not Found` se não existir ou não pertencer ao tenant - o
-   * isolamento multi-tenant é garantido pelo `RequestContext`.
    *
    * `GET /v1/pay/receivables/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -5932,8 +5870,7 @@ export class PayReceivablesResource extends Resource {
   /**
    * Lista títulos a receber do tenant com paginação por cursor.
    *
-   * Retorna `200 OK` com `ReceivablesListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `ReceivablesListDto`.
    *
    * `GET /v1/pay/receivables`
    * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -6130,8 +6067,6 @@ export class PayReconciliationResource extends Resource {
   /**
    * Retorna o sumário do estado de conciliação bancária por período.
    *
-   * ROUTING: `GET /reconciliations/dashboard` - o segmento literal `dashboard`
-   * tem precedência sobre o parâmetro `/{id}` no `matchit` do Axum 0.8.
    * Esta precedência garante que esta rota não colide com `DELETE /{id}` mesmo
    * compartilhando o mesmo nível de path. Ver comentário em `routes`.
    *
@@ -6154,7 +6089,6 @@ export class PayReconciliationResource extends Resource {
    * Operação idempotente por `external_id` - linhas com ID externo já visto
    * para a mesma conta bancária são puladas. Retorna `200 OK` com
    * `ImportStatementResultDto` contendo `inserted` e `skipped`.
-   * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/bank-statement-lines`
    * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -6186,8 +6120,7 @@ export class PayReconciliationResource extends Resource {
   /**
    * Lista conciliações bancárias do tenant com paginação por cursor.
    *
-   * Retorna `200 OK` com `ReconciliationsListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `ReconciliationsListDto`.
    *
    * `GET /v1/pay/reconciliations`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -6211,8 +6144,7 @@ export class PayReconciliationResource extends Resource {
   /**
    * Lista linhas de extrato bancário importadas com paginação por cursor.
    *
-   * Retorna `200 OK` com `StatementLinesListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext`.
+   * Retorna `200 OK` com `StatementLinesListDto`.
    *
    * `GET /v1/pay/bank-statement-lines`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -6242,7 +6174,6 @@ export class PayReconciliationResource extends Resource {
    * Retorna `201 Created` com o `BankReconciliationDto`.
    * Retorna `409 Conflict` se a linha já tem um `matched` ativo ou o par
    * `(bank_statement_line_id, ledger_entry_id)` está duplicado.
-   * tenant_id é injetado pelo gateway via `RequestContext`.
    *
    * `POST /v1/pay/reconciliations`
    * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -6716,7 +6647,7 @@ export class PayRolePaymentLimitsResource extends Resource {
 
   /**
    * Define (upsert por `role_id`) a alçada de pagamento de um cargo.
-   * Requer `pay.configuracoes.alcada.manage`. tenant_id injetado pelo gateway.
+   * Requer `pay.configuracoes.alcada.manage`.
    *
    * Define a alçada de pagamento de um cargo: até quanto quem ocupa aquele cargo
    * pode aprovar sozinho.
@@ -6905,7 +6836,7 @@ export class PayTaxCalendarResource extends Resource {
 export interface PayTaxRatesListQuery {
   /** Filtro por organização */
   organization_id?: string;
-  /** Tamanho da página (1..100, default do backend) */
+  /** Tamanho da página (1..100, padrão da API) */
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
@@ -6934,7 +6865,7 @@ export interface PayTaxRatesSimplesWatchQuery {
 /** Routes tagged `pay · tax-rates`. */
 export class PayTaxRatesResource extends Resource {
   /**
-   * Cria uma Alíquota fiscal. tenant_id injetado pelo gateway.
+   * Cria uma Alíquota fiscal.
    *
    * Cria uma alíquota fiscal do tenant. O tenant vem do contexto da sessão, nunca
    * do corpo.
@@ -7100,7 +7031,7 @@ export class PayWalletsResource extends Resource {
   /**
    * Retorna o saldo atual derivado de uma wallet.
    *
-   * O saldo é calculado pelo backend como `SUM` de todos os lançamentos
+   * O saldo é calculado pela API como `SUM` de todos os lançamentos
    * (créditos − débitos) no ledger desta wallet.
    * Retorna `200 OK` com `WalletBalanceDto`.
    * Retorna `404` se a wallet não existir ou não pertencer ao tenant.
@@ -7122,7 +7053,6 @@ export class PayWalletsResource extends Resource {
    * Retorna `400` se o par `(provider_id, currency)` não está habilitado ou a
    * conta não existe. Retorna `409` se a combinação `(conta, moeda, adquirente)`
    * já existe.
-   * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/financial-accounts/{account_id}/wallets`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -7138,8 +7068,7 @@ export class PayWalletsResource extends Resource {
   /**
    * Lista as wallets de uma conta gráfica com paginação por cursor.
    *
-   * Retorna `200 OK` com `WalletsListDto`. O escopo do tenant é garantido
-   * pelo `RequestContext` - o backend filtra pelo `tenant_id` automaticamente.
+   * Retorna `200 OK` com `WalletsListDto`.
    *
    * `GET /v1/pay/financial-accounts/{account_id}/wallets`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -7187,16 +7116,14 @@ export class PayWalletsResource extends Resource {
 
   /**
    * Wallets ELEGÍVEIS a receber uma cobrança PIX - só **recebedores** (role
-   * `beneficiary`/`customer`). Exclui de propósito as carteiras internas de RECEITA
-   * da plataforma: `platform` (comissão/lucro) e `fee` (taxa do gateway/PSP), além das
-   * de sistema (`external`/`escrow`/`reserve`). O cliente **nunca** pode cobrar direto
+   * `beneficiary`/`customer`). O cliente **nunca** pode cobrar direto
    * numa carteira de taxa ou de lucro - ela só recebe por **rateio do settlement**.
    * Usado pelos checkouts de cobrança; as demais telas usam `list_internal`.
    *
    * Deduplicado por `(conta, moeda)`: desde o R2 uma conta tem uma wallet POR
    * ADQUIRENTE, mas o seletor não pode revelar o PSP (regra da plataforma) nem
    * listar a mesma conta N vezes: o checkout emite via `beneficiary_person_id`
-   * e o backend resolve a wallet do provedor roteado na emissão.
+   * e a API resolve a wallet do provedor roteado na emissão.
    *
    * ⚠️ Quem recebe é decidido pelo **papel**, e não por `is_internal`
    * : é a mesma régua de `pick_account` na emissão
@@ -7216,11 +7143,6 @@ export class PayWalletsResource extends Resource {
 
   /**
    * Lista consolidada de TODAS as wallets internas do tenant numa só resposta.
-   *
-   * Internamente faz o que o front fazia em N+1: lista as contas financeiras
-   * internas (`only_internal=true`) e, para cada uma, suas wallets - cruzando
-   * `(conta, wallet)` no servidor e devolvendo pares `{id, label, currency}`
-   * prontos para um `<select>` (`label = "{nome_da_conta} · {moeda}"`).
    *
    * `GET /v1/pay/wallets/internal`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).

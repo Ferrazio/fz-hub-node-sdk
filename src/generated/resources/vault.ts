@@ -187,9 +187,7 @@ export class VaultValuesResource extends Resource {
   /**
    * Guarda uma variável ou um segredo.
    *
-   * Variável é valor aberto, lido como `{{ vars.NOME }}`; segredo é valor
-   * fechado, lido como `{{ secrets.NOME }}` e que nunca mais sai pela borda: a
-   * resposta traz `value` vazio. Exige papel `admin` e cofre de valores (cofre de
+   * Exige papel `admin` e cofre de valores (cofre de
    * arquivos dá 412).
    *
    * `POST /v1/vault/vaults/{id}/values`
@@ -241,8 +239,7 @@ export class VaultValuesResource extends Resource {
   /**
    * Fecha uma variável. Irreversível.
    *
-   * A variável vira segredo: o valor deixa de sair pela borda e só muda pela
-   * rotação. Fechado nunca volta a aberto: para abrir, apague e crie de novo.
+   * Fechado nunca volta a aberto: para abrir, apague e crie de novo.
    * Exige papel `admin`.
    *
    * `POST /v1/vault/values/{id}/seal`
@@ -322,7 +319,7 @@ export class VaultVaultsResource extends Resource {
   /**
    * Abre um cofre.
    *
-   * No valor fechado, `value` vem sempre vazio: o segredo não sai pela borda.
+   * No valor fechado, `value` vem sempre vazio: o segredo não sai pela API.
    *
    * `GET /v1/vault/vaults/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).

@@ -257,7 +257,7 @@ export class FiscalCertificadosResource extends Resource {
   /**
    * Carrega o certificado A1 (PKCS#12) de um emitente.
    *
-   * O `.pfx` chega em base64; o backend cifra a chave privada sob a KEK e
+   * O `.pfx` chega em base64; a API cifra a chave privada e
    * descarta a senha. Retorna só metadados (validade, titular, fingerprint).
    *
    * `POST /v1/fiscal/certificates`
@@ -1196,7 +1196,7 @@ export interface FiscalReformaTributariaListDocumentsQuery {
    * ativa da sessão.
    */
   emitter_cnpj?: string;
-  /** Tamanho da página (clamp no backend, default do contrato). */
+  /** Tamanho da página (padrão da API). */
   page_size?: number;
   /** Cursor opaco da página anterior. Vazio = primeira página. */
   page_token?: string;
@@ -1206,7 +1206,7 @@ export interface FiscalReformaTributariaListDocumentsQuery {
 export interface FiscalReformaTributariaSearchClassificationsQuery {
   /** Começo do código (só dígitos) ou palavras da descrição. Ausente = tudo. */
   q?: string;
-  /** Tamanho da página (clamp no backend, default do contrato). */
+  /** Tamanho da página (padrão da API). */
   page_size?: number;
   /** Cursor opaco da página anterior. Vazio = primeira página. */
   page_token?: string;

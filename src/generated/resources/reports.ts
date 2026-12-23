@@ -180,7 +180,7 @@ export class ReportsResource extends Resource {
    *
    * O corpo é o arquivo que o worker gravou (JSON, ou o CSV, o XLSX ou o PDF
    * ao lado dele),
-   * repassado em pedaços sem montar o documento inteiro na memória do gateway.
+   * repassado em pedaços sem montar o documento inteiro na memória da API.
    *
    * `GET /v1/reports/jobs/{id}/result`
    * Locality: `local_first`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).

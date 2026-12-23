@@ -263,11 +263,6 @@ export class ArchiveResource extends Resource {
    * Não é leitura pura: registra o acesso que alimenta os recentes. O efeito é intencional e leve; ele não serve de prova de
    * leitura.
    *
-   * Os bytes saem em fluxo, sem serem bufferizados no gateway: o `archive`
-   * manda um cabeçalho (nome, tipo, tamanho) e depois os pedaços, e o gateway só
-   * responde status depois do cabeçalho, que é o último momento em que ainda dá
-   * para ser honesto sobre a falha.
-   *
    * O conteúdo nunca é renderizado no navegador: sai como anexo, com `nosniff` e
    * CSP que proíbe qualquer recurso. Não existe URL assinada de storage para o
    * cliente: todo download passa por aqui, e é o `archive` que decide se o
@@ -290,8 +285,7 @@ export class ArchiveResource extends Resource {
    *
    * Os bytes saem do mesmo jeito que no download comum (anexo, `nosniff`, CSP
    * `sandbox`), com o tipo trocado por `application/octet-stream` no
-   * `archive`: nenhum navegador nem programa abre o arquivo sozinho. A
-   * acesso de suporte não chega aqui.
+   * `archive`: nenhum navegador nem programa abre o arquivo sozinho.
    *
    * `GET /v1/archive/files/{id}/blocked-content`
    * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -308,8 +302,7 @@ export class ArchiveResource extends Resource {
    * **gerenciado** pelo sistema. Restrito a `platform_admin`; o `archive` honra `force` independentemente do flag managed.
    *
    * Existe porque arquivo **gerenciado** é anexo de um registro de negócio, e
-   * apagá-lo por engano deixa o registro sem comprovante. A rota normal recusa
-   * esse caso; esta atravessa a proteção e é restrita ao operador da plataforma.
+   * apagá-lo por engano deixa o registro sem comprovante.
    *
    * O `archive` honra o `force` independentemente do vínculo gerenciado, então
    * quem chama assume a consequência no registro de origem.
@@ -431,9 +424,7 @@ export class ArchiveResource extends Resource {
    * Lista o que o chamador pode ver dentro do tenant da sessão, já filtrado pela
    * ACL do `archive`: a listagem não é um índice do cofre inteiro.
    *
-   * Paginação é keyset por cursor opaco (`page_token`), nunca offset. O filtro
-   * `organization_id` passa pela mesma checagem de vínculo que o resto do gateway:
-   * pedir uma organização à qual o membro não pertence não lista nada.
+   * Paginação é keyset por cursor opaco (`page_token`), nunca offset.
    *
    * `GET /v1/archive/files`
    * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -608,10 +599,6 @@ export class ArchiveResource extends Resource {
    * Fila de revisão humana do pipeline de segurança de arquivos: tudo que a
    * varredura de conteúdo bloqueou fica aqui, sem ser servido a ninguém, até que
    * alguém decida.
-   *
-   * É ação de OPERADOR DA PLATAFORMA, não de cliente: a decisão de liberação
-   * sobrepõe o veredito do antivírus, e por isso a rota é restrita ao papel de
-   * plataforma, não ao Owner do tenant.
    *
    * `GET /v1/archive/quarantine`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -854,14 +841,10 @@ export class ArchiveResource extends Resource {
 
   /**
    * Resolve um link **público** (anônimo) e
-   * devolve os bytes. Sem `RequestContext` de usuário; só a prova de caller
-   * interno. O `archive` valida o token + a política `public`.
+   * devolve os bytes. O `archive` valida o token + a política `public`.
    *
    * Resolve um link `public` e devolve os bytes para quem não tem sessão na
-   * plataforma: é o único caminho anônimo do cofre.
-   *
-   * Não há `RequestContext` de usuário aqui; a autorização inteira é o token opaco
-   * mais a política do arquivo, verificados no `archive`. O conteúdo sai com as
+   * plataforma: é o único caminho anônimo do cofre. O conteúdo sai com as
    * mesmas defesas do download autenticado (anexo, `nosniff`, CSP restritiva), e
    * arquivo em quarentena não é servido.
    *
@@ -1018,14 +1001,6 @@ export class ArchiveResource extends Resource {
    * O corpo é lido em **fluxo** e repassado como client-stream ao `archive`
    * : a primeira mensagem carrega a metadata, as seguintes só
    * bytes.
-   *
-   * ⚠️ **Quem limita este corpo é o gateway
-   * (`SecurityConfig::max_upload_bytes`, 64 MiB), NÃO o `DefaultBodyLimit`.**
-   * Este handler recebe `Body` cru, sem extractor, e `DefaultBodyLimit` só age
-   * sobre handler que usa extractor - confundir os dois é exatamente o que
-   * deixou o cofre capado em 1 MB (emenda da F3, e a nota em
-   * `routes`). O teto do serviço é aplicado de novo do outro lado: o
-   * `archive` é a última linha e não confia no gateway.
    *
    * `POST /v1/archive/files`
    * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).

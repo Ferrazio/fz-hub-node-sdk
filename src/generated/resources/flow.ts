@@ -669,9 +669,7 @@ export class FlowResource extends Resource {
    * Alguém de fora chama o fluxo. **Sem
    * sessão.**
    *
-   * O gateway não lê o corpo: repassa os bytes e os headers com
-   * a prova de caller interno, e o `flow` confere a assinatura com a chave
-   * do cofre, aplica o teto e grava. O `202` só sai com a chamada gravada.
+   * O `202` só sai com a chamada gravada.
    *
    * `POST /v1/flow/inbound/{token}` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).

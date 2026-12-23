@@ -139,7 +139,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `removeGrant` | `DELETE /v1/archive/files/{id}/grants/{grant_id}` | Revoga uma concessão. |
 | `renameFolder` | `PATCH /v1/archive/folders/{id}` | Renomeia uma pasta. |
 | `requestFileThaw` | `POST /v1/archive/files/{id}/thaw-request` | Pede a recuperação de um arquivo congelado. |
-| `resolvePublic` | `GET /v1/archive/public/{token}` (pública) | Resolve um link **público** (anônimo) e devolve os bytes. Sem `RequestContext` de usuário; só a prova de caller interno. O `archive` valida o token + a política `public`. |
+| `resolvePublic` | `GET /v1/archive/public/{token}` (pública) | Resolve um link **público** (anônimo) e devolve os bytes. O `archive` valida o token + a política `public`. |
 | `resolvePublicRaw` | `GET /v1/archive/public/{token}/raw` (pública) | Link direto de mídia do link público. |
 | `restoreFile` | `POST /v1/archive/files/{id}/restore` | Restaura um arquivo da lixeira. |
 | `reviewQuarantine` | `POST /v1/archive/quarantine/{id}/review` | Decide sobre um arquivo em quarentena. Restrito a `platform_admin`. |
@@ -493,7 +493,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `getSavedForm` | `GET /v1/checkout/forms/{id}` | Um formulário salvo que o escopo da sessão lê. |
 | `identifyPublic` | `POST /v1/checkout/public/checkouts/{token}/identify` (pública) | Manda um código de uso único ao canal **cadastrado** da pessoa da cesta. **Sem sessão.** |
 | `issueHandoffTicket` | `POST /v1/checkout/checkouts/{id}/handoff-ticket` | Emite o ticket que transfere a identificação já feita pelo lojista. |
-| `issuePowChallenge` | `POST /v1/checkout/public/challenge` (pública) | Emite o desafio de prova de trabalho da borda anônima. **Sem sessão.** |
+| `issuePowChallenge` | `POST /v1/checkout/public/challenge` (pública) | **Sem sessão.** |
 | `list`, `listAll` | `GET /v1/checkout/checkouts` | Lista as cestas do tenant, por keyset. |
 | `listCheckoutTerms` | `GET /v1/checkout/terms` | Lista os termos ativos. |
 | `listPublishableKeys` | `GET /v1/checkout/publishable-keys` | Lista as chaves publicáveis do tenant. |
@@ -1018,25 +1018,25 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | Método | Rota | O que faz |
 |---|---|---|
 | `healthzAll` | `GET /v1/healthz/all` (pública) | Agrega saúde de todos os subsistemas em uma chamada. |
-| `healthzArchive` | `GET /v1/healthz/archive` (pública) | Saúde do backend `archive`. |
-| `healthzAudit` | `GET /v1/healthz/audit` (pública) | Saúde do backend `audit`. |
-| `healthzBilling` | `GET /v1/healthz/billing` (pública) | Saúde do backend `billing` (catálogo comercial e loja de módulos). |
-| `healthzCatalog` | `GET /v1/healthz/catalog` (pública) | Saúde do backend `catalog`. |
-| `healthzCheckout` | `GET /v1/healthz/checkout` (pública) | Saúde do backend `checkout`. |
-| `healthzFiscal` | `GET /v1/healthz/fiscal` (pública) | Saúde do backend `fiscal` (Fiscal Engine). |
-| `healthzFlow` | `GET /v1/healthz/flow` (pública) | Saúde do backend `flow` (automação). |
-| `healthzGateway` | `GET /v1/healthz/gateway` (pública) | Saúde do gateway. |
-| `healthzHooks` | `GET /v1/healthz/hooks` (pública) | Saúde do backend `hooks` (`ferrazio.hooks.v1.Hooks`). |
-| `healthzIam` | `GET /v1/healthz/iam` (pública) | Saúde do backend `auth`. |
-| `healthzMailer` | `GET /v1/healthz/mailer` (pública) | Saúde do backend `mailer` (api). |
-| `healthzMarketplace` | `GET /v1/healthz/marketplace` (pública) | Saúde do backend `marketplace`. |
-| `healthzNotify` | `GET /v1/healthz/notify` (pública) | Saúde do backend `notify` (central in-app). |
-| `healthzPay` | `GET /v1/healthz/pay` (pública) | Saúde do backend `pay`. |
-| `healthzReports` | `GET /v1/healthz/reports` (pública) | Saúde do backend `reports` (api). |
-| `healthzScheduler` | `GET /v1/healthz/scheduler` (pública) | Saúde do backend `scheduler`. |
-| `healthzShipping` | `GET /v1/healthz/shipping` (pública) | Saúde do backend `shipping`. |
-| `healthzSocial` | `GET /v1/healthz/social` (pública) | Saúde do backend `social_media`. |
-| `healthzStock` | `GET /v1/healthz/stock` (pública) | Saúde do backend `stock`. |
+| `healthzArchive` | `GET /v1/healthz/archive` (pública) | Saúde do módulo `archive`. |
+| `healthzAudit` | `GET /v1/healthz/audit` (pública) | Saúde do módulo `audit`. |
+| `healthzBilling` | `GET /v1/healthz/billing` (pública) | Saúde do módulo `billing` (catálogo comercial e loja de módulos). |
+| `healthzCatalog` | `GET /v1/healthz/catalog` (pública) | Saúde do módulo `catalog`. |
+| `healthzCheckout` | `GET /v1/healthz/checkout` (pública) | Saúde do módulo `checkout`. |
+| `healthzFiscal` | `GET /v1/healthz/fiscal` (pública) | Saúde do módulo `fiscal` (Fiscal Engine). |
+| `healthzFlow` | `GET /v1/healthz/flow` (pública) | Saúde do módulo `flow` (automação). |
+| `healthzGateway` | `GET /v1/healthz/gateway` (pública) | Saúde da API. |
+| `healthzHooks` | `GET /v1/healthz/hooks` (pública) | Saúde do módulo `hooks` (`ferrazio.hooks.v1.Hooks`). |
+| `healthzIam` | `GET /v1/healthz/iam` (pública) | Saúde do módulo `auth`. |
+| `healthzMailer` | `GET /v1/healthz/mailer` (pública) | Saúde do módulo `mailer` (api). |
+| `healthzMarketplace` | `GET /v1/healthz/marketplace` (pública) | Saúde do módulo `marketplace`. |
+| `healthzNotify` | `GET /v1/healthz/notify` (pública) | Saúde do módulo `notify` (central in-app). |
+| `healthzPay` | `GET /v1/healthz/pay` (pública) | Saúde do módulo `pay`. |
+| `healthzReports` | `GET /v1/healthz/reports` (pública) | Saúde do módulo `reports` (api). |
+| `healthzScheduler` | `GET /v1/healthz/scheduler` (pública) | Saúde do módulo `scheduler`. |
+| `healthzShipping` | `GET /v1/healthz/shipping` (pública) | Saúde do módulo `shipping`. |
+| `healthzSocial` | `GET /v1/healthz/social` (pública) | Saúde do módulo `social_media`. |
+| `healthzStock` | `GET /v1/healthz/stock` (pública) | Saúde do módulo `stock`. |
 
 ## fz.hooks
 
@@ -2195,7 +2195,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `getPayout` | `GET /v1/pay/payouts/{id}` | Lê um saque, com o andamento de cada perna. |
 | `getPixAutomaticOffer` | `GET /v1/pay/pix-automatic/offer` | Diz se o tenant pode oferecer Pix Automático e por qual adquirente. |
 | `getPixMandate` | `GET /v1/pay/pix-automatic/mandates/{id}` | Lê a autorização de Pix Automático. |
-| `getRecipient` | `GET /v1/pay/recipients/{id}` | Consulta um recipient por id (tenant-scoped, anti-enumeração). |
+| `getRecipient` | `GET /v1/pay/recipients/{id}` | Consulta um recipient por id. |
 | `getSplitProfile` | `GET /v1/pay/split-profiles/{id}` | Recupera a versão ativa corrente de um perfil (tenant-scoped). |
 | `getVersion` | `GET /v1/pay/split-profiles/{id}/versions/{version}` | Recupera uma versão exata de um perfil (a mesma fixada numa cobrança). |
 | `installmentsPublic` | `GET /v1/pay/public/links/{token}/installments` (pública) | Parcelas do cartão para o que falta pagar. **Sem sessão**. |
@@ -2240,7 +2240,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `deleteOne` | `DELETE /v1/pay/approval-flows/{id}` | Remove um Fluxo de Aprovação. |
 | `list`, `listAll` | `GET /v1/pay/approval-flows` | Lista Fluxos de Aprovação do tenant com paginação por cursor. |
 | `resolve` | `POST /v1/pay/approval-flows/resolve` | Resolve o Fluxo de Aprovação aplicável a um título. |
-| `update` | `PATCH /v1/pay/approval-flows/{id}` | Edita um Fluxo de Aprovação **preservando o id** (MA16). Permissão `pay.aprovacoes.fluxo.update` aplicada na borda. |
+| `update` | `PATCH /v1/pay/approval-flows/{id}` | Edita um Fluxo de Aprovação **preservando o id**. Permissão `pay.aprovacoes.fluxo.update`. |
 
 ## fz.pay.approvalInstances
 
@@ -2297,19 +2297,19 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `deleteOne` | `DELETE /v1/pay/charge-instructions/{id}` | Remove a Instrução de cobrança de uma forma de pagamento. O `{id}` da URL é a string da forma de cobrança (chave natural do upsert - não há Snowflake). Permissão `pay.configuracoes.instrucao-cobranca.manage` aplicada na borda. |
-| `list`, `listAll` | `GET /v1/pay/charge-instructions` | Lista as Instruções de cobrança do escopo (uma por forma de pagamento). Permissão `pay.configuracoes.instrucao-cobranca.read` aplicada na borda. |
-| `set` | `PUT /v1/pay/charge-instructions` | Grava (upsert) a Instrução de cobrança de uma forma de pagamento. Permissão `pay.configuracoes.instrucao-cobranca.manage` aplicada na borda. tenant_id injetado pelo gateway. |
+| `deleteOne` | `DELETE /v1/pay/charge-instructions/{id}` | Remove a Instrução de cobrança de uma forma de pagamento. O `{id}` da URL é a string da forma de cobrança (chave natural do upsert - não há Snowflake). Permissão `pay.configuracoes.instrucao-cobranca.manage`. |
+| `list`, `listAll` | `GET /v1/pay/charge-instructions` | Lista as Instruções de cobrança do escopo (uma por forma de pagamento). Permissão `pay.configuracoes.instrucao-cobranca.read`. |
+| `set` | `PUT /v1/pay/charge-instructions` | Grava (upsert) a Instrução de cobrança de uma forma de pagamento. Permissão `pay.configuracoes.instrucao-cobranca.manage`. |
 
 ## fz.pay.chargeTermsTemplates
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `create` | `POST /v1/pay/charge-terms-templates` | Cria uma Condição de cobrança. Permissão `pay.configuracoes.condicoes-cobranca.manage` aplicada na borda. tenant_id injetado pelo gateway. |
+| `create` | `POST /v1/pay/charge-terms-templates` | Cria uma Condição de cobrança. Permissão `pay.configuracoes.condicoes-cobranca.manage`. |
 | `deleteOne` | `DELETE /v1/pay/charge-terms-templates/{id}` | Remove uma Condição de cobrança. Cobrança já emitida **não** é afetada - as condições foram copiadas na emissão. Permissão `pay.configuracoes.condicoes-cobranca.manage`. |
 | `getOne` | `GET /v1/pay/charge-terms-templates/{id}` | Lê uma Condição de cobrança por id (inclui as desativadas, para permitir reativar). Permissão `pay.configuracoes.condicoes-cobranca.read`. |
 | `list`, `listAll` | `GET /v1/pay/charge-terms-templates` | Lista as Condições de cobrança do escopo (organização + tenant), ativas primeiro. Permissão `pay.configuracoes.condicoes-cobranca.read`. |
-| `update` | `PATCH /v1/pay/charge-terms-templates/{id}` | Altera parcialmente uma Condição de cobrança. **Não** reescreve cobrança já emitida: os valores foram copiados na emissão. Permissão `pay.configuracoes.condicoes-cobranca.manage` aplicada na borda. |
+| `update` | `PATCH /v1/pay/charge-terms-templates/{id}` | Altera parcialmente uma Condição de cobrança. **Não** reescreve cobrança já emitida: os valores foram copiados na emissão. Permissão `pay.configuracoes.condicoes-cobranca.manage`. |
 
 ## fz.pay.chartOfAccounts
 
@@ -2368,7 +2368,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | Método | Rota | O que faz |
 |---|---|---|
 | `get` | `GET /v1/pay/credit-policy` | Consulta a Política de crédito do escopo. `found=false` = sem política (sem trava). Requer `pay.configuracoes.politica-credito.read`. |
-| `set` | `PUT /v1/pay/credit-policy` | Define (upsert) a Política de crédito do escopo. Requer `pay.configuracoes.politica-credito.manage`. tenant_id injetado pelo gateway. |
+| `set` | `PUT /v1/pay/credit-policy` | Define (upsert) a Política de crédito do escopo. Requer `pay.configuracoes.politica-credito.manage`. |
 
 ## fz.pay.dashboards
 
@@ -2411,13 +2411,13 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `deleteDiscount` | `DELETE /v1/pay/financial-settings/method-discounts` | Remove o desconto de um meio de pagamento. |
 | `deletePin` | `DELETE /v1/pay/financial-settings/acquirer-pins` | Remove a fixação de um adquirente. |
-| `get` | `GET /v1/pay/financial-settings` | Consulta a Configuração financeira de atraso resolvida para o escopo (org→tenant). `found = false` quando nenhum escopo tem configuração. Permissão `pay.configuracoes.config-financeira.read` aplicada na borda. |
+| `get` | `GET /v1/pay/financial-settings` | Consulta a Configuração financeira de atraso resolvida para o escopo (org→tenant). `found = false` quando nenhum escopo tem configuração. Permissão `pay.configuracoes.config-financeira.read`. |
 | `getPolicy` | `GET /v1/pay/financial-settings/installments` | Lê a política de parcelamento do escopo e a que vale nas vendas. |
 | `listAcquiringOptions` | `GET /v1/pay/financial-settings/acquiring-options` | Lista os adquirentes que o lojista pode escolher para o método, com a tarifa de cada um - escolher adquirente é escolher custo, então o preço vem junto. Permissão `pay.configuracoes.config-financeira.read`. |
 | `listDiscounts` | `GET /v1/pay/financial-settings/method-discounts` | Lê o desconto por meio de pagamento do escopo e o que vale nas vendas. |
 | `listPins` | `GET /v1/pay/financial-settings/acquirer-pins` | Lista os adquirentes fixados no escopo. |
 | `quote` | `GET /v1/pay/financial-settings/installments/quote` | Cota as opções de parcelamento de uma venda no cartão. |
-| `set` | `PUT /v1/pay/financial-settings` | Grava (upsert) a Configuração financeira de atraso do escopo - override da organização sobre o tenant. Permissão `pay.configuracoes.config-financeira.manage` aplicada na borda. tenant_id injetado pelo gateway. |
+| `set` | `PUT /v1/pay/financial-settings` | Grava (upsert) a Configuração financeira de atraso do escopo - override da organização sobre o tenant. Permissão `pay.configuracoes.config-financeira.manage`. |
 | `setDiscount` | `PUT /v1/pay/financial-settings/method-discounts` | Grava o desconto de um meio de pagamento. |
 | `setPin` | `PUT /v1/pay/financial-settings/acquirer-pins` | Fixa um adquirente para um método e modalidade. |
 | `setPolicy` | `PUT /v1/pay/financial-settings/installments` | Grava a política de parcelamento do escopo. |
@@ -2426,7 +2426,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `create` | `POST /v1/pay/fiscal-dispatch-schedules` | Cria uma Agenda de envio ao contador. tenant_id injetado pelo gateway. |
+| `create` | `POST /v1/pay/fiscal-dispatch-schedules` | Cria uma Agenda de envio ao contador. |
 | `deleteOne` | `DELETE /v1/pay/fiscal-dispatch-schedules/{id}` | Remove uma Agenda de envio ao contador. |
 | `list`, `listAll` | `GET /v1/pay/fiscal-dispatch-schedules` | Lista Agendas de envio do tenant com paginação por cursor. |
 
@@ -2443,7 +2443,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `create` | `POST /v1/pay/fiscal-plans` | Cria um Plano fiscal. tenant_id injetado pelo gateway. |
+| `create` | `POST /v1/pay/fiscal-plans` | Cria um Plano fiscal. |
 | `deleteOne` | `DELETE /v1/pay/fiscal-plans/{id}` | Remove um Plano fiscal. |
 | `list`, `listAll` | `GET /v1/pay/fiscal-plans` | Lista Planos fiscais do tenant com paginação por cursor. |
 
@@ -2463,7 +2463,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `create` | `POST /v1/pay/socio-payments` | Cria um Pagamento a sócio. tenant_id injetado pelo gateway. |
+| `create` | `POST /v1/pay/socio-payments` | Cria um Pagamento a sócio. |
 | `deleteOne` | `DELETE /v1/pay/socio-payments/{id}` | Remove um Pagamento a sócio. |
 | `list`, `listAll` | `GET /v1/pay/socio-payments` | Lista Pagamentos a sócio do tenant com paginação por cursor. |
 
@@ -2515,10 +2515,10 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `create` | `POST /v1/pay/payment-conditions` | Cria uma Condição de pagamento. Permissão `pay.configuracoes.condicao-pagamento.create` aplicada na borda. tenant_id injetado pelo gateway. |
-| `deleteOne` | `DELETE /v1/pay/payment-conditions/{id}` | Remove uma Condição de pagamento. Permissão `pay.configuracoes.condicao-pagamento.delete` aplicada na borda. |
-| `list`, `listAll` | `GET /v1/pay/payment-conditions` | Lista Condições de pagamento do tenant com paginação por cursor. Permissão `pay.configuracoes.condicao-pagamento.read` aplicada na borda. |
-| `update` | `PATCH /v1/pay/payment-conditions/{id}` | Edita uma Condição de pagamento **preservando o id** (MA02). Permissão `pay.configuracoes.condicao-pagamento.update` aplicada na borda. |
+| `create` | `POST /v1/pay/payment-conditions` | Cria uma Condição de pagamento. Permissão `pay.configuracoes.condicao-pagamento.create`. |
+| `deleteOne` | `DELETE /v1/pay/payment-conditions/{id}` | Remove uma Condição de pagamento. Permissão `pay.configuracoes.condicao-pagamento.delete`. |
+| `list`, `listAll` | `GET /v1/pay/payment-conditions` | Lista Condições de pagamento do tenant com paginação por cursor. Permissão `pay.configuracoes.condicao-pagamento.read`. |
+| `update` | `PATCH /v1/pay/payment-conditions/{id}` | Edita uma Condição de pagamento **preservando o id**. Permissão `pay.configuracoes.condicao-pagamento.update`. |
 
 ## fz.pay.portal
 
@@ -2629,7 +2629,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `deleteOne` | `DELETE /v1/pay/role-payment-limits/{role_id}` | Remove a alçada de pagamento de um cargo no escopo. Requer `pay.configuracoes.alcada.manage`. |
 | `list`, `listAll` | `GET /v1/pay/role-payment-limits` | Lista as alçadas de pagamento configuradas no escopo, com paginação por cursor. Requer `pay.configuracoes.alcada.read`. |
-| `set` | `PUT /v1/pay/role-payment-limits` | Define (upsert por `role_id`) a alçada de pagamento de um cargo. Requer `pay.configuracoes.alcada.manage`. tenant_id injetado pelo gateway. |
+| `set` | `PUT /v1/pay/role-payment-limits` | Define (upsert por `role_id`) a alçada de pagamento de um cargo. Requer `pay.configuracoes.alcada.manage`. |
 
 ## fz.pay.taxCalendar
 
@@ -2647,7 +2647,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `create` | `POST /v1/pay/tax-rates` | Cria uma Alíquota fiscal. tenant_id injetado pelo gateway. |
+| `create` | `POST /v1/pay/tax-rates` | Cria uma Alíquota fiscal. |
 | `deleteOne` | `DELETE /v1/pay/tax-rates/{id}` | Remove uma Alíquota. |
 | `list`, `listAll` | `GET /v1/pay/tax-rates` | Lista Alíquotas do tenant com paginação por cursor. |
 | `lookupCnpj` | `GET /v1/pay/cnpj-lookup/{cnpj}` | Consulta um CNPJ na Receita (CNAEs + dados cadastrais) para pré-preencher cadastro. |
@@ -2664,7 +2664,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `create` | `POST /v1/pay/financial-accounts/{account_id}/wallets` | Cria uma wallet subordinada a uma conta gráfica. |
 | `list`, `listAll` | `GET /v1/pay/financial-accounts/{account_id}/wallets` | Lista as wallets de uma conta gráfica com paginação por cursor. |
 | `listAllWallets` | `GET /v1/pay/wallets/all` | Como `list_internal`, mas devolve **todas** as wallets do tenant (não só as internas): inclui as de recebedor/beneficiário e cliente. Usado pelo Extrato (para o usuário escolher a carteira do lojista) e pelo resolvedor de nomes (para o split exibir o nome da conta, não o id cru). Ordenado por papel (recebedores primeiro, tubulação - taxa/externo - por último). |
-| `listChargeBeneficiaries` | `GET /v1/pay/wallets/charge-beneficiaries` | Wallets ELEGÍVEIS a receber uma cobrança PIX - só **recebedores** (role `beneficiary`/`customer`). Exclui de propósito as carteiras internas de RECEITA da plataforma: `platform` (comissão/lucro) e `fee` (taxa do gateway/PSP), além das de sistema (`external`/`escrow`/`reserve`). O cliente **nunca** pode cobrar direto numa carteira de taxa ou de lucro - ela só recebe por **rateio do settlement**. Usado pelos checkouts de cobrança; as demais telas usam `list_internal`. |
+| `listChargeBeneficiaries` | `GET /v1/pay/wallets/charge-beneficiaries` | Wallets ELEGÍVEIS a receber uma cobrança PIX - só **recebedores** (role `beneficiary`/`customer`). O cliente **nunca** pode cobrar direto numa carteira de taxa ou de lucro - ela só recebe por **rateio do settlement**. Usado pelos checkouts de cobrança; as demais telas usam `list_internal`. |
 | `listInternal` | `GET /v1/pay/wallets/internal` | Lista consolidada de TODAS as wallets internas do tenant numa só resposta. |
 
 ## fz.reports
@@ -3025,7 +3025,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `addLiveItem` | `POST /v1/social/live-sessions/{id}/items` | Acrescenta uma peça do catálogo à live (`#0000057`). |
+| `addLiveItem` | `POST /v1/social/live-sessions/{id}/items` | Acrescenta uma peça do catálogo à live. |
 | `addNote` | `POST /v1/social/conversations/{id}/notes` | Anota algo na conversa, para a equipe. |
 | `archiveConversation` | `PUT /v1/social/conversations/{id}/archive` | Arquiva a conversa **para quem pede**. |
 | `assignConversation` | `POST /v1/social/conversations/{id}/assign` | Diz quem está atendendo, ou transfere para uma equipe. |
@@ -3045,7 +3045,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `deleteNote` | `DELETE /v1/social/notes/{id}` | Apaga uma nota interna. |
 | `deleteQuickReply` | `DELETE /v1/social/quick-replies/{id}` | Apaga uma resposta pronta. |
 | `editNote` | `PATCH /v1/social/notes/{id}` | Edita uma nota interna. |
-| `endLiveSession` | `POST /v1/social/live-sessions/{id}/end` | Encerra a live (`#0000057`). A faixa passa a mostrar `ended` e os comentários deixam de virar mensagem. |
+| `endLiveSession` | `POST /v1/social/live-sessions/{id}/end` | Encerra a live. A faixa passa a mostrar `ended` e os comentários deixam de virar mensagem. |
 | `enrollWarmup` | `POST /v1/social/connections/{id}/warmup` | Coloca o número para aquecer. |
 | `finishMetaLogin` | `POST /v1/social/meta-logins/{id}/finish` | Termina o "Entrar com Facebook" com o bilhete da volta. |
 | `forwardMessage` | `POST /v1/social/messages/{id}/forward` | Encaminha uma mensagem para outra conversa. |
@@ -3054,7 +3054,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `getConversation` | `GET /v1/social/conversations/{id}` | Uma conversa pelo id. |
 | `getInstagramLogin` | `GET /v1/social/instagram-session/login/{id}` | O estado do login e a tela do navegador. |
 | `getLinkChallenge` | `GET /v1/social/connections/{id}/link` | O desafio corrente do vínculo. |
-| `getLiveSession` | `GET /v1/social/live-sessions/{id}` | Uma live com as peças (`#0000057`). |
+| `getLiveSession` | `GET /v1/social/live-sessions/{id}` | Uma live com as peças. |
 | `getMessageMedia` | `GET /v1/social/messages/{id}/media` | Descreve o anexo de uma mensagem, sem buscar nada no provider. |
 | `getMessageMediaContent` | `GET /v1/social/messages/{id}/media/content` | Repassa os bytes do anexo de uma mensagem. |
 | `getMetaLogin` | `GET /v1/social/meta-logins/{id}` | O login em curso, para a tela mostrar as Páginas. |
@@ -3074,8 +3074,8 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `listInstagramSessions` | `GET /v1/social/instagram-session` | As contas do Instagram da organização: status e conta, nunca o cookie. |
 | `listInteractions`, `listInteractionsAll` | `GET /v1/social/interactions` | A fila de comentários. |
 | `listLabels` | `GET /v1/social/labels` | As etiquetas do tenant. |
-| `listLiveRequests` | `GET /v1/social/live-sessions/{id}/requests` | Os pedidos da live (`#0000057`), com o desfecho da mensagem privada. |
-| `listLiveSessions` | `GET /v1/social/connections/{id}/live-sessions` | As lives de uma conexão (`#0000057`). |
+| `listLiveRequests` | `GET /v1/social/live-sessions/{id}/requests` | Os pedidos da live, com o desfecho da mensagem privada. |
+| `listLiveSessions` | `GET /v1/social/connections/{id}/live-sessions` | As lives de uma conexão. |
 | `listMessages`, `listMessagesAll` | `GET /v1/social/conversations/{id}/messages` | O fio de uma conversa. |
 | `listNotes`, `listNotesAll` | `GET /v1/social/conversations/{id}/notes` | As notas internas de uma conversa. |
 | `listPostFormats` | `GET /v1/social/connections/{id}/post-formats` | O que a conexão publica e o que cada formato aceita. |
@@ -3094,7 +3094,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `privacyRequestStatus` | `GET /v1/social/meta/data-deletion/{code}` (pública) | Andamento de um pedido de privacidade. **Sem sessão.** |
 | `reactToMessage` | `PUT /v1/social/messages/{id}/reaction` | Põe ou troca a reação da conexão a uma mensagem recebida. |
 | `refreshTemplate` | `POST /v1/social/templates/{id}/refresh` | Consulta no provider o estado de um template submetido. |
-| `removeLiveItem` | `DELETE /v1/social/live-sessions/{id}/items/{item_id}` | Tira uma peça da live (`#0000057`). Os pedidos dela ficam no histórico. |
+| `removeLiveItem` | `DELETE /v1/social/live-sessions/{id}/items/{item_id}` | Tira uma peça da live. Os pedidos dela ficam no histórico. |
 | `removeReaction` | `DELETE /v1/social/messages/{id}/reaction` | Tira a reação da conexão a uma mensagem. |
 | `renameConnection` | `PATCH /v1/social/connections/{id}` | Troca o nome da conexão, em qualquer status (vinculada inclusive). |
 | `replyPrivate` | `POST /v1/social/messages/{id}/reply-private` | "Responder em particular" a quem escreveu num grupo. |
@@ -3102,7 +3102,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `resumeConnection` | `POST /v1/social/connections/{id}/resume` | Devolve a conexão à circulação. |
 | `revokeMessage` | `DELETE /v1/social/messages/{id}` | Apaga para todos uma mensagem que a conexão mandou. |
 | `revokePublicLink` | `DELETE /v1/social/public-links/{id}` | Revoga um link público de vínculo. A página para de abrir na hora. |
-| `rotateLiveSessionToken` | `POST /v1/social/live-sessions/{id}/rotate-token` | Gira o token da faixa (`#0000057`): o link antigo para de abrir e as faixas abertas com ele se fecham. |
+| `rotateLiveSessionToken` | `POST /v1/social/live-sessions/{id}/rotate-token` | Gira o token da faixa: o link antigo para de abrir e as faixas abertas com ele se fecham. |
 | `saveInstagramSession` | `PUT /v1/social/instagram-session` | Conecta uma conta do Instagram da organização colando a sessão, ou troca a sessão de uma (`account_id`). |
 | `saveOptOutSettings` | `PUT /v1/social/opt-out` | Substitui o descadastro automático da organização. |
 | `saveQuickReply` | `POST /v1/social/quick-replies` | Cria ou substitui uma resposta pronta, pela chave do atalho. |
@@ -3116,14 +3116,14 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `setConnectionUsages` | `PUT /v1/social/connections/{id}/usages` | Troca os usos da conexão. |
 | `setConversationLabels` | `PUT /v1/social/conversations/{id}/labels` | Substitui as etiquetas da conversa. |
 | `setConversationStatus` | `POST /v1/social/conversations/{id}/status` | Encerra ou reabre a conversa. |
-| `setCurrentLiveItem` | `PUT /v1/social/live-sessions/{id}/current` | Escolhe a peça em destaque na faixa (`#0000057`). |
+| `setCurrentLiveItem` | `PUT /v1/social/live-sessions/{id}/current` | Escolhe a peça em destaque na faixa. |
 | `setWarmupPaused` | `PUT /v1/social/connections/{id}/warmup/paused` | Suspende ou retoma a emissão sem sair do aquecimento. |
 | `setWarmupTarget` | `PUT /v1/social/connections/{id}/warmup/target` | Troca a meta diária do aquecimento ("Mensagens por dia (meta)"). |
 | `setWarmupWindow` | `PUT /v1/social/connections/{id}/warmup/window` | Escolhe a janela de horário do número no aquecimento, ou volta à padrão (corpo sem as duas pontas). |
 | `startConnectionInstagramLogin` | `POST /v1/social/connections/{id}/instagram-login` | Abre o navegador da casa na tela de login do Instagram para ligar a conexão `instagram_session` `id`. |
 | `startInstagramLogin` | `POST /v1/social/instagram-session/login` | Abre o navegador da casa na tela de login do Instagram da organização, para uma conta nova ou para reconectar a conta `account_id`. |
 | `startLink` | `POST /v1/social/connections/{id}/link` | Começa o vínculo da conexão. |
-| `startLiveSession` | `POST /v1/social/connections/{id}/live-sessions` | Abre a live de uma conexão do Instagram (`#0000057`). |
+| `startLiveSession` | `POST /v1/social/connections/{id}/live-sessions` | Abre a live de uma conexão do Instagram. |
 | `stream` | `GET /v1/social/inbox/stream` | Os avisos do inbox, em SSE. |
 | `submitTemplate` | `POST /v1/social/templates/{id}/submit` | Submete de novo um rascunho que não chegou ao provider. |
 | `suppressRecipient` | `POST /v1/social/suppressions` | Bloqueia um identificador. |
@@ -3217,9 +3217,9 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | Método | Rota | O que faz |
 |---|---|---|
 | `getPublicConnectionLink` | `GET /v1/social/public/connection-link` (pública) | A página pública do link de vínculo pergunta em laço. |
-| `getPublicLive` | `GET /v1/social/public/live` (pública) | O estado da faixa da live (`#0000057`). Sem sessão: a credencial é o token no cabeçalho `X-Social-Live`. |
+| `getPublicLive` | `GET /v1/social/public/live` (pública) | O estado da faixa da live. Sem sessão: a credencial é o token no cabeçalho `X-Social-Live`. |
 | `startPublicConnectionLink` | `POST /v1/social/public/connection-link/start` (pública) | Começa (ou recomeça) o vínculo pela página pública. |
-| `watchPublicLive` | `GET /v1/social/public/live/stream` (pública) | A faixa da live ao vivo (`#0000057`): SSE com um aviso por mudança. A conferência do módulo é feita no primeiro aviso; enquanto ele não chega, nada sai. |
+| `watchPublicLive` | `GET /v1/social/public/live/stream` (pública) | A faixa da live ao vivo: SSE com um aviso por mudança. A conferência do módulo é feita no primeiro aviso; enquanto ele não chega, nada sai. |
 
 ## fz.stock.accounting
 
@@ -3380,7 +3380,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `getReceipt` | `GET /v1/stock/receipts/{id}` | O recebimento com as linhas. |
 | `listCostAdjustments` | `GET /v1/stock/receipts/{id}/cost-adjustments` | Os documentos de custo posterior do recebimento. |
 | `listReceipts`, `listReceiptsAll` | `GET /v1/stock/receipts` | A fila de conferência. |
-| `postReceipt` | `POST /v1/stock/receipts/{id}/post` | **aqui a nota vira saldo** (E10). |
+| `postReceipt` | `POST /v1/stock/receipts/{id}/post` | **aqui a nota vira saldo**. |
 | `recordCostAdjustment` | `POST /v1/stock/receipts/{id}/cost-adjustments` | O custo que chegou depois. |
 | `setReceiptExpenses` | `PUT /v1/stock/receipts/{id}/expenses` | A despesa no **total da nota**. |
 | `suggestCostAdjustmentPayable` | `POST /v1/stock/receipts/{id}/cost-adjustments/{adjustment_id}/payable` | Pede ao `pay` o título a pagar do documento posterior. |
@@ -3458,7 +3458,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `transfer` | `POST /v1/stock/transfers` | As **duas pernas** num commit só (**E7**), **dentro da mesma organização**. |
+| `transfer` | `POST /v1/stock/transfers` | As **duas pernas** num commit só, **dentro da mesma organização**. |
 | `transferCrossOrganization` | `POST /v1/stock/transfers/cross-organization` | Remessa **entre empresas do grupo**. |
 
 ## fz.stock.transformations

@@ -58,9 +58,7 @@ export class StockAccountingResource extends Resource {
   /**
    * **a fila da E8**.
    *
-   * Movimento contabilizável que ainda não virou lançamento no `pay`. A
-   * invariante não exige que ele seja postado na hora (o `pay` pode estar
-   * fora); exige que ele seja **visível**. Uma fila silenciosa é a forma de o
+   * Movimento contabilizável que ainda não virou lançamento no `pay`. Uma fila silenciosa é a forma de o
    * estoque e o razão divergirem sem que ninguém perceba até o fechamento.
    *
    * `GET /v1/stock/accounting/pending`
@@ -85,7 +83,7 @@ export class StockAccountingResource extends Resource {
   /**
    * Liga ou desliga a contabilização.
    *
-   * ⚠️ **Fail-closed**: ligar sem as quatro contas e a wallet é recusado. Ligar
+   * Ligar
    * pela metade produziria movimento marcado como pendente que nunca vira
    * lançamento, e a fila da E8 cresceria sem que ninguém soubesse o porquê.
    *
@@ -964,9 +962,7 @@ export class StockMovementsResource extends Resource {
   /**
    * **E3**.
    *
-   * Grava um movimento NOVO de sinal contrário apontando para o original. Nunca
-   * `UPDATE`, nunca `DELETE`: corrigir o passado apaga a trilha, e estoque sem
-   * trilha não fecha inventário nem se defende numa auditoria.
+   * Grava um movimento NOVO de sinal contrário apontando para o original.
    *
    * ⚠️ Exige `stock.delete`, e não `stock.create`. Estornar é o mais perto de
    * apagar que o desenho permite, e a permissão de **desfazer** deve ser separada
@@ -992,7 +988,7 @@ export class StockPdvResource extends Resource {
    * Leitura de conferência: o supervisor confere o cupom sem poder registrar
    * venda nem devolução, por isso ela fica em `stock.read` e não numa das duas
    * autoridades do caixa. Num lote de devolução vêm junto as linhas com o custo
-   * restaurado por saída (**E20**).
+   * restaurado por saída.
    *
    * `GET /v1/stock/pos/batches/{id}`
    * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
@@ -2128,10 +2124,7 @@ export class StockReceiptsResource extends Resource {
    * Abrir recebimento **não mexe em saldo**. O ciclo é abrir, conferir e efetivar,
    * e só a efetivação vira estoque. É o oposto do que "a nota chegou, então o
    * estoque subiu" sugere, e é deliberado: a nota diz o que o fornecedor afirma ter
-   * mandado; o que entrou é o que alguém contou na doca.
-   *
-   * Aceita XML de NF-e em base64, decodificado aqui na borda para que XML ilegível
-   * seja atribuído a quem enviou e não pareça culpa do fornecedor. A mesma nota
+   * mandado; o que entrou é o que alguém contou na doca. A mesma nota
    * recebida duas vezes no tenant responde conflito.
    *
    * `POST /v1/stock/receipts`
@@ -2202,7 +2195,7 @@ export class StockReceiptsResource extends Resource {
   }
 
   /**
-   * **aqui a nota vira saldo** (E10).
+   * **aqui a nota vira saldo**.
    *
    * Devolve o recebimento e os movimentos gerados. `suggest_payable` SUGERE o
    * título a pagar no `pay` - não o cria: quem paga decide se
@@ -3182,7 +3175,7 @@ export class StockTransferOrdersResource extends Resource {
 /** Routes tagged `stock · transfers`. */
 export class StockTransfersResource extends Resource {
   /**
-   * As **duas pernas** num commit só (**E7**),
+   * As **duas pernas** num commit só,
    * **dentro da mesma organização**.
    *
    * Não gera resultado: o custo que sai da origem é exatamente o que entra no

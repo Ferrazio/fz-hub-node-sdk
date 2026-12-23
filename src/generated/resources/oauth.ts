@@ -130,9 +130,7 @@ export class OauthResource extends Resource {
    * Rota autenticada; desvincula
    * uma conta de terceiro (Google, GitHub, Microsoft) do próprio usuário.
    *
-   * Só a conta externa do próprio dono sai, nunca a credencial local. Id
-   * inexistente, de outro usuário ou da credencial local dá o mesmo `404`, para
-   * a rota não virar sonda. A conta nunca fica sem forma de entrar: sem senha
+   * Só a conta externa do próprio dono sai, nunca a credencial local. A conta nunca fica sem forma de entrar: sem senha
    * local, sem outra conta vinculada e sem passkey, o desvínculo é recusado.
    *
    * `DELETE /v1/auth/oauth/identities/{identity_id}`

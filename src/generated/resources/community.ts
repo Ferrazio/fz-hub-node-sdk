@@ -4260,8 +4260,7 @@ export class CommunityMeetingsResource extends Resource {
    * Resume.
    *
    * O assistente do `ia` lê a transcrição com quem falou e devolve
-   * o resumo e as tarefas, no idioma pedido. Teto de borda de 60 s, o do
-   * assistente do chat.
+   * o resumo e as tarefas, no idioma pedido.
    *
    * `POST /v1/community/meetings/{code}/recordings/{recording_id}/summary`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).

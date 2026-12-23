@@ -46,8 +46,7 @@ export class HooksResource extends Resource {
    *
    * A URL de destino é validada pelo SSRF guard no `hooks` (hosts internos ou
    * privados são recusados) e o `name` não pode ser vazio, porque é ele que
-   * aparece na lista de destinos do desenho do fluxo. O `tenant_id` vem do
-   * `RequestContext`, nunca do corpo. **Quando** entregar é decisão do fluxo, não deste cadastro.
+   * aparece na lista de destinos do desenho do fluxo. **Quando** entregar é decisão do fluxo, não deste cadastro.
    *
    * `POST /v1/hooks/subscriptions`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -62,7 +61,7 @@ export class HooksResource extends Resource {
   /**
    * Remove um destino (soft-delete).
    *
-   * Soft-delete no backend: o destino para de receber entregas mas o histórico é
+   * Soft-delete na API: o destino para de receber entregas mas o histórico é
    * preservado. Tenant-scoped: id de outro tenant devolve `404`.
    *
    * ⚠️ Um fluxo que ainda aponte para ele passa a gravar entregas **`failed` e
@@ -81,8 +80,7 @@ export class HooksResource extends Resource {
   /**
    * Detalha uma subscription do tenant.
    *
-   * Tenant-scoped no backend: id desconhecido ou de outro tenant devolve `404`
-   * (anti-enumeração), nunca confirma existência cruzada.
+   * Tenant-scoped na API: id desconhecido ou de outro tenant devolve `404`, nunca confirma existência cruzada.
    *
    * `GET /v1/hooks/subscriptions/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).

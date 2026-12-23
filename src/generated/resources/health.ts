@@ -14,7 +14,6 @@ export class HealthResource extends Resource {
    *
    * Respostas:
    * - `200 OK` = tudo servindo (todos os campos `true`)
-   * - `503` = algum backend indisponível (campo correspondente `false`)
    *
    * `GET /v1/healthz/all` (public route, sent without credentials)
    * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
@@ -26,7 +25,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `archive`.
+   * Saúde do módulo `archive`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
@@ -40,7 +39,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `audit`.
+   * Saúde do módulo `audit`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco. Cobre a **API de leitura** da trilha (`AuditRead`).
    *
@@ -54,7 +53,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `billing` (catálogo
+   * Saúde do módulo `billing` (catálogo
    * comercial e loja de módulos).
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
@@ -69,7 +68,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `catalog`.
+   * Saúde do módulo `catalog`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco. Módulo pago (entitlement `catalog`) - mas o health
    * em si não é gated: saber que o processo está de pé não revela nada do
@@ -85,7 +84,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `checkout`.
+   * Saúde do módulo `checkout`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco. ⚠️ Cobre as duas rotas ANÔNIMAS: um `checkout` morto não
    * aparece como erro no produto do lojista, aparece como pagador que abre o
@@ -101,7 +100,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `fiscal` (Fiscal Engine).
+   * Saúde do módulo `fiscal` (Fiscal Engine).
    *
    * `GET /v1/healthz/fiscal` (public route, sent without credentials)
    * Locality: `remote_first`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -113,7 +112,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `flow` (automação).
+   * Saúde do módulo `flow` (automação).
    *
    * `GET /v1/healthz/flow` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -125,7 +124,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do gateway.
+   * Saúde da API.
    *
    * Retorna `200 OK` enquanto o processo responde.
    *
@@ -141,7 +140,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `hooks` (`ferrazio.hooks.v1.Hooks`).
+   * Saúde do módulo `hooks` (`ferrazio.hooks.v1.Hooks`).
    *
    * `GET /v1/healthz/hooks` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -153,7 +152,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `auth`.
+   * Saúde do módulo `auth`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
@@ -167,7 +166,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `mailer` (api).
+   * Saúde do módulo `mailer` (api).
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
@@ -181,7 +180,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `marketplace`.
+   * Saúde do módulo `marketplace`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco. ⚠️ Cobre o webhook ANÔNIMO: um `marketplace` morto não
    * aparece como erro no produto, aparece como estoque errado no Mercado Livre
@@ -197,7 +196,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `notify` (central in-app).
+   * Saúde do módulo `notify` (central in-app).
    *
    * `GET /v1/healthz/notify` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -209,7 +208,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `pay`.
+   * Saúde do módulo `pay`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
@@ -223,7 +222,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `reports` (api).
+   * Saúde do módulo `reports` (api).
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
@@ -237,12 +236,9 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `scheduler`.
+   * Saúde do módulo `scheduler`.
    *
-   * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco. É o único backend sem rota de negócio no gateway, e por isso
-   * o mais fácil de perder de vista: sem este check, um `scheduler` morto não
-   * gera erro em lugar nenhum - a cobrança recorrente apenas deixa de ser
-   * emitida, e o sintoma aparece dias depois como receita faltando.
+   * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/scheduler` (public route, sent without credentials)
    * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
@@ -254,7 +250,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `shipping`.
+   * Saúde do módulo `shipping`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    * ⚠️ Um `shipping` morto não aparece como erro no produto: aparece como
@@ -271,7 +267,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `social_media`.
+   * Saúde do módulo `social_media`.
    *
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco. ⚠️ Um `social_media` morto não aparece como erro no produto:
    * aparece como cliente do nosso cliente que escreveu no WhatsApp e nunca foi
@@ -288,7 +284,7 @@ export class HealthResource extends Resource {
   }
 
   /**
-   * Saúde do backend `stock`.
+   * Saúde do módulo `stock`.
    *
    * Exige o header `X-Health-Key`, e **não** é gated por entitlement
    * pelo mesmo motivo do catálogo.

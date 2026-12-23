@@ -10,9 +10,7 @@ export class ClientReportsResource extends Resource {
    * Recebe um lote de relatórios de falha do app nativo.
    *
    * O app conta as falhas que viu. **Sem sessão e sem
-   * cookie.** Cada relatório vira um evento de log
-   * (`target = "app.client_report"`), com os textos raspados de novo pela
-   * borda. Nada é gravado.
+   * cookie.** Nada é gravado.
    *
    * `POST /v1/client-reports` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).

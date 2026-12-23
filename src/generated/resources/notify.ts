@@ -68,10 +68,7 @@ export class NotifyResource extends Resource {
    *
    * # O semáforo do front NÃO é o controle de abuso
    *
-   * Ele vive no cliente e um script adulterado o ignora. A proteção real é o
-   * **rate limit do gateway** (0071/0072), que responde `429` +
-   * `Retry-After`; o cliente honra o `Retry-After` acendendo o vermelho até
-   * aquele instante. Nunca troque um pelo outro.
+   * Ele vive no cliente e um script adulterado o ignora. Nunca troque um pelo outro.
    * Preferências de silenciamento do usuário corrente.
    *
    * `GET /v1/notify/preferences`
@@ -188,9 +185,6 @@ export class NotifyResource extends Resource {
    * `X-Fz-Notify-Seq`, os mesmos que qualquer resposta autenticada carrega. Existe
    * para a tela que só lê e não faz nenhuma outra chamada, e é pausado em aba
    * oculta e reiniciado por qualquer outra resposta, para não virar polling.
-   *
-   * O semáforo compartilhado entre abas do navegador é conforto de interface, não
-   * controle: quem limita de verdade é o rate limit da borda.
    *
    * `GET /v1/notify/ping`
    * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
