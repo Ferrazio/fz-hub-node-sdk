@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.0.1",
  "spec_sha256": "f8d9322f038bc8b6009c6b7b0f3af214b5932c7a88481f778ece31f65212595f",
  "openapi_min_sha256": "40ca15f11f4976f184072507fdcd1a8c881b776a95c07028e99fa15068cd0bf2",
  "edge_contract_sha256": "6b5f404ce94087da7e47cc75b13700c40a3f495b6116a30d2acbb98db05b2f7b"
