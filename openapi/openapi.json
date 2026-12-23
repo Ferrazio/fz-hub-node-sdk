@@ -15,7 +15,7 @@
      "auth"
     ],
     "summary": "Metadados do servidor de autorização OAuth 2.1 (RFC 8414).",
-    "description": "Público e estático: issuer, endpoints, escopos `docs:read` e `docs:report`,\nPKCE só `S256`, cliente público (`none`), `iss` no retorno (RFC 9207) e\nsuporte a CIMD (o `client_id` pode ser a URL do documento do cliente).",
+    "description": "Público e estático: issuer, endpoints, escopos de `docs` e de `platform`,\nPKCE só `S256`, cliente público (`none`), `iss` no retorno (RFC 9207) e\nsuporte a CIMD (o `client_id` pode ser a URL do documento do cliente).",
     "operationId": "auth_metadata",
     "responses": {
      "200": {
@@ -78,6 +78,334 @@
     }
    }
   },
+  "/.well-known/oauth-protected-resource": {
+   "get": {
+    "tags": [
+     "mcp"
+    ],
+    "summary": "Metadados do servidor MCP, na raiz.",
+    "description": "O mesmo documento de `/.well-known/oauth-protected-resource/mcp`, para o\ncliente que não segue o caminho do recurso.",
+    "operationId": "mcp_root_resource_metadata",
+    "responses": {
+     "200": {
+      "description": "Metadados (RFC 9728)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProtectedResourceDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/.well-known/oauth-protected-resource/mcp": {
+   "get": {
+    "tags": [
+     "mcp"
+    ],
+    "summary": "Metadados do servidor MCP.",
+    "description": "Diz onde pedir o token e quais escopos existem (RFC 9728). É o endereço\ncitado no `WWW-Authenticate` da recusa de `/mcp`.",
+    "operationId": "mcp_resource_metadata",
+    "responses": {
+     "200": {
+      "description": "Metadados (RFC 9728)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProtectedResourceDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/mcp": {
+   "post": {
+    "tags": [
+     "mcp"
+    ],
+    "summary": "`POST /mcp` - o servidor MCP da plataforma (Streamable HTTP, sem sessão).",
+    "description": "Uma I.A. de fora busca, consulta e age em nome da pessoa que a conectou. O\nque o mapa de risco põe nos níveis 3 e 4 volta como link: a pessoa aprova na\nFerrazio.",
+    "operationId": "mcp_handle",
+    "parameters": [
+     {
+      "name": "Authorization",
+      "in": "header",
+      "description": "`Bearer` com o token emitido por `/oauth/token` para `resource=https://gate.ferrazio.com/mcp`",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "MCP-Protocol-Version",
+      "in": "header",
+      "description": "Versao do protocolo",
+      "required": false,
+      "schema": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     {
+      "name": "Mcp-Method",
+      "in": "header",
+      "description": "Espelho do `method` do corpo",
+      "required": false,
+      "schema": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     {
+      "name": "Mcp-Name",
+      "in": "header",
+      "description": "Espelho do nome da ferramenta",
+      "required": false,
+      "schema": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "description": "Uma mensagem JSON-RPC 2.0 do MCP, ate 64 KiB",
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Resposta JSON-RPC",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "Notificacao recebida"
+     },
+     "400": {
+      "description": "Mensagem ou cabecalho invalido (erro JSON-RPC)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Token ausente, vencido, revogado ou de outro publico; ver `WWW-Authenticate`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`insufficient_scope`: a conexao e so de leitura; ou `Origin` nao aceito",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 64 KiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Corpo desserializado mas semanticamente inválido: campo obrigatório ausente, tipo errado, campo desconhecido, ou reprovado na validação de domínio. Erros de campo vêm agregados numa mensagem só e, um por campo, em `details`.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite por pessoa e cliente; ver `Retry-After`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Servico indisponivel",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
   "/oauth/authorize": {
    "get": {
     "tags": [
@@ -117,7 +445,7 @@
      {
       "name": "scope",
       "in": "query",
-      "description": "`docs:read` e/ou `docs:report`, separados por espaço.",
+      "description": "Os do servidor pedido em `resource`, separados por espaço: `docs:read`\ne `docs:report`, ou `platform:read` e `platform:execute`.",
       "required": false,
       "schema": {
        "type": "string"
@@ -8833,7 +9161,7 @@
      "ai · chat"
     ],
     "summary": "`GET /v1/ai/chat/models` - os modelos do modo, com preço, para o seletor.",
-    "description": "O modelo externo sem o aceite do provedor pela organização sai com\n`external_accepted_at: null`, e a cadeia não o usa.",
+    "description": "O modelo externo sem o aceite único da organização sai com\n`external_accepted_at: null`, e a cadeia não o usa.",
     "operationId": "ai_chat_list_models",
     "parameters": [
      {
@@ -10596,7 +10924,7 @@
      "ai · guide"
     ],
     "summary": "`GET /v1/ai/guide/conversations/{id}/messages` - o histórico (keyset).",
-    "description": "Da mais recente para a mais antiga, por cursor (`page_token`). Conversa de\noutro membro, ou que não é do assistente, responde `404`.",
+    "description": "Da mais recente para a mais antiga, por cursor (`page_token`). Conversa de\noutro membro, ou que não é do assistente, responde `404`. Cada pergunta traz\nos `files` dela; o nome só vai a quem ainda abre o arquivo.",
     "operationId": "ai_guide_list_messages",
     "parameters": [
      {
@@ -10739,7 +11067,7 @@
      "ai · guide"
     ],
     "summary": "`POST /v1/ai/guide/conversations/{id}/messages` - pergunta ao assistente\ne recebe a resposta aos pedaços, em SSE, com as fontes citadas.",
-    "description": "A recusa antes do modelo é JSON (`412`) e o fluxo nem abre. Repetir a\nmesma `request_key` não cobra de novo.",
+    "description": "A recusa antes do modelo é JSON (`412`) e o fluxo nem abre. Repetir a\nmesma `request_key` devolve a resposta que já existe, sem cobrar de novo e\nmesmo que o arquivo dela tenha sido apagado. Quando há arquivo, neste envio\nou no que ela respondeu, outro texto ou outros arquivos é `409`.",
     "operationId": "ai_guide_send_message",
     "parameters": [
      {
@@ -10794,7 +11122,7 @@
       }
      },
      "403": {
-      "description": "Sem a acao ai.guide.use",
+      "description": "Sem a acao ai.guide.use; com `code` `ai_guide_file_forbidden`, sem permissao de ler arquivos do Files",
       "content": {
        "application/json": {
         "schema": {
@@ -10804,7 +11132,17 @@
       }
      },
      "404": {
-      "description": "Conversa que nao e do membro ou nao e do assistente",
+      "description": "Conversa que nao e do membro ou nao e do assistente; com `code` `ai_guide_file_not_found`, um dos `files` nao existe ou a pessoa nao o abre",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`code` `ai_guide_key_reused`, so quando ha `files` neste envio ou no que a `request_key` ja respondeu: o texto ou os `files` sao outros. Mande com uma chave nova",
       "content": {
        "application/json": {
         "schema": {
@@ -10814,7 +11152,7 @@
       }
      },
      "412": {
-      "description": "Recusa antes do modelo, no `code`: `ai_guide_disabled`, `ai_guide_cap_reached`, `ai_guide_unavailable` (documentacao fora do ar; nada cobrado), `ai_chat_no_balance`, `ai_price_missing`, `ai_chat_busy` ou `ai_guide_data_needs_house_model` (a conversa tem dado da organizacao, falta o aceite e o modelo da Ferrazio esta fora)",
+      "description": "Recusa antes do modelo, no `code`: `ai_guide_files_unavailable` (ha `files` e a FIA nao pode usa-los agora; sem eles a pergunta passa), `ai_guide_disabled`, `ai_guide_cap_reached`, `ai_guide_unavailable` (documentacao fora do ar; nada cobrado), `ai_chat_no_balance`, `ai_price_missing`, `ai_chat_busy` ou `ai_guide_data_needs_house_model` (a conversa tem dado da organizacao, falta o aceite e o modelo da Ferrazio esta fora)",
       "content": {
        "application/json": {
         "schema": {
@@ -11238,7 +11576,7 @@
       }
      },
      "412": {
-      "description": "`plan_expired` ou `plan_already_used`",
+      "description": "`plan_expired` ou `plan_already_used`. `plan_proof_invalid` (aprovacao vencida, usada ou de outro plano), `plan_otp_required`, `plan_step_not_approved` ou `plan_step_mismatch`: o plano continua esperando",
       "content": {
        "application/json": {
         "schema": {
@@ -24580,6 +24918,198 @@
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/auth/oauth/connections/mine": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lista as conexões de IA que a própria pessoa abriu.",
+    "description": "Só as vivas, na organização da sessão. As dos colegas não aparecem.",
+    "operationId": "auth_list_my_connections",
+    "responses": {
+     "200": {
+      "description": "Conexões de IA vivas que a pessoa abriu na organização da sessão",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/McpConnectionListDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sessão sem organização",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/auth/oauth/connections/mine/{id}": {
+   "delete": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Desconecta uma IA que a própria pessoa conectou.",
+    "description": "Vale também para quem já perdeu a permissão de conectar.",
+    "operationId": "auth_revoke_my_connection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id da conexão",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Conexão revogada; os tokens dela param na hora"
+     },
+     "403": {
+      "description": "Sessão sem organização",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Conexão inexistente, já revogada ou de outra pessoa",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
      "owner": "hub",
      "sync": "none"
     }
@@ -54378,14 +54908,14 @@
       }
      },
      "400": {
+      "description": "Resposta da API.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/InputErrorDto"
         }
        }
-      },
-      "description": "Resposta da API."
+      }
      },
      "402": {
       "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
@@ -56646,14 +57176,14 @@
       }
      },
      "400": {
+      "description": "Resposta da API.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/InputErrorDto"
         }
        }
-      },
-      "description": "Resposta da API."
+      }
      },
      "402": {
       "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
@@ -101767,6 +102297,16 @@
        }
       }
      },
+     "409": {
+      "description": "Chave de idempotência já usada com outra devolução (`code` = `idempotency_key_reused`)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
      "412": {
       "description": "Só o resumo foi recebido, ou o destinatário da compra não é emitente cadastrado",
       "content": {
@@ -103407,7 +103947,7 @@
       }
      },
      "409": {
-      "description": "Outra reemissão da mesma nota chegou antes",
+      "description": "Outra reemissão da mesma nota chegou antes, ou a chave de idempotência já foi usada com outra nota ou correção (`code` = `idempotency_key_reused`)",
       "content": {
        "application/json": {
         "schema": {
@@ -105642,6 +106182,16 @@
      },
      "404": {
       "description": "Prestador sem emitente cadastrado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Chave de idempotência já usada com outro pedido (`code` = `idempotency_key_reused`)",
       "content": {
        "application/json": {
         "schema": {
@@ -166825,275 +167375,6 @@
     }
    }
   },
-  "/v1/integrations/ai/consents": {
-   "post": {
-    "tags": [
-     "integrations · ai"
-    ],
-    "summary": "`POST /v1/integrations/ai/consents` - aceita um provedor externo.",
-    "description": "OBSOLETO: não decide mais a rota; use\n`POST /v1/integrations/ai/consent`.\n\nA organização aceita que o dado saia para o provedor de fora. O aceite vale para todo uso e toda cadeia com modelo do provedor.\nProvedor proprietário (não externo) não pede aceite (400).",
-    "operationId": "integrations_ai_consent_ai_provider",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ConsentAiProviderBody"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Aceite gravado; vale para todo uso e toda cadeia com modelo do provedor",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/AiProviderOptionDto"
-        }
-       }
-      }
-     },
-     "400": {
-      "description": "Provedor da Ferrazio, que nao pede aceite",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "402": {
-      "description": "Conta bloqueada pelo teste empresarial: termo ainda não assinado ou teste encerrado sem compra. O header `x-fz-account-hold` diz qual (`trial_agreement` ou `trial_ended`); só sessão e cobrança respondem até o bloqueio sair.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "403": {
-      "description": "O membro da sessão não tem a ação `ai_model.choose` no RBAC, ou a API key usada não a tem no escopo.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "404": {
-      "description": "Provedor que nao existe ou desligado",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "413": {
-      "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/InputErrorDto"
-        }
-       }
-      }
-     },
-     "415": {
-      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Corpo desserializado mas semanticamente inválido: campo obrigatório ausente, tipo errado, campo desconhecido, ou reprovado na validação de domínio. Erros de campo vêm agregados numa mensagem só e, um por campo, em `details`.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/InputErrorDto"
-        }
-       }
-      }
-     },
-     "429": {
-      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "500": {
-      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "503": {
-      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "504": {
-      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "bearer_auth": []
-     }
-    ],
-    "x-fz-locality": {
-     "conflict": "none",
-     "locality": "remote_only",
-     "offline_write": "reject",
-     "owner": "hub",
-     "sync": "none"
-    }
-   }
-  },
-  "/v1/integrations/ai/consents/{provider_id}": {
-   "delete": {
-    "tags": [
-     "integrations · ai"
-    ],
-    "summary": "`DELETE /v1/integrations/ai/consents/{provider_id}` - retira o aceite.",
-    "description": "Os modelos do provedor saem de todas as cadeias na hora, sem apagar a\ncadeia salva; a rota cai no próximo degrau e, no fim, no padrão proprietário.",
-    "operationId": "integrations_ai_revoke_ai_provider_consent",
-    "parameters": [
-     {
-      "name": "provider_id",
-      "in": "path",
-      "description": "Id do provedor",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Aceite retirado; os modelos do provedor saem das cadeias na hora, sem apagar a cadeia",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/AiProviderOptionDto"
-        }
-       }
-      }
-     },
-     "402": {
-      "description": "Conta bloqueada pelo teste empresarial: termo ainda não assinado ou teste encerrado sem compra. O header `x-fz-account-hold` diz qual (`trial_agreement` ou `trial_ended`); só sessão e cobrança respondem até o bloqueio sair.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "403": {
-      "description": "O membro da sessão não tem a ação `ai_model.choose` no RBAC, ou a API key usada não a tem no escopo.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "404": {
-      "description": "Provedor que nao existe",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "429": {
-      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "500": {
-      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "503": {
-      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     },
-     "504": {
-      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "bearer_auth": []
-     }
-    ],
-    "x-fz-locality": {
-     "conflict": "none",
-     "locality": "remote_only",
-     "offline_write": "reject",
-     "owner": "hub",
-     "sync": "none"
-    }
-   }
-  },
   "/v1/integrations/ai/models": {
    "get": {
     "tags": [
@@ -167204,7 +167485,7 @@
      "integrations · ai"
     ],
     "summary": "`PUT /v1/integrations/ai/models/{purpose}` - escolhe o modelo de um uso.",
-    "description": "Escolha que deixa de valer (modelo desligado, provedor que vira externo)\ncai para o padrão da Ferrazio, sem erro.",
+    "description": "Escolher não é aceitar: o uso com dado do cliente só roda com o aceite\núnico (`POST /v1/integrations/ai/consent`), conferido na hora de chamar o\nmodelo. Escolha que deixa de valer (modelo desligado) cai para o padrão da\nFerrazio, sem erro.",
     "operationId": "integrations_ai_choose_ai_model",
     "parameters": [
      {
@@ -167309,11 +167590,11 @@
       }
      },
      "422": {
-      "description": "Modelo de fora da Ferrazio sem `accept_external`",
+      "description": "Corpo desserializado mas semanticamente inválido: campo obrigatório ausente, tipo errado, campo desconhecido, ou reprovado na validação de domínio. Erros de campo vêm agregados numa mensagem só e, um por campo, em `details`.",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+         "$ref": "#/components/schemas/InputErrorDto"
         }
        }
       }
@@ -199751,6 +200032,16 @@
        }
       }
      },
+     "409": {
+      "description": "Ja ha um cancelamento deste pedido sem desfecho conhecido, ou enviado com outro motivo; leia o pedido antes de repetir",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
      "412": {
       "description": "Pedido ja enviado, entregue ou cancelado, enviado pelo canal (FBA), conta parada, provider sem o cancelamento, ou o canal recusou",
       "content": {
@@ -199802,7 +200093,7 @@
       }
      },
      "500": {
-      "description": "Provider fora do ar (com incident_id); repetir e seguro",
+      "description": "Provider fora do ar (com incident_id); o pedido pode ter chegado ao canal, e repetir nos minutos seguintes responde 409",
       "content": {
        "application/json": {
         "schema": {
@@ -203220,6 +203511,549 @@
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/mcp/plans/{id}": {
+   "get": {
+    "tags": [
+     "mcp"
+    ],
+    "summary": "`GET /v1/mcp/plans/{id}` - o plano proposto por uma I.A. de fora.",
+    "description": "Só a pessoa em nome de quem ela agiu enxerga, na organização da conexão.",
+    "operationId": "mcp_get_plan",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id do plano",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "O plano, conferido com o registrado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/McpPlanDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Conta bloqueada pelo teste empresarial: termo ainda não assinado ou teste encerrado sem compra. O header `x-fz-account-hold` diz qual (`trial_agreement` ou `trial_ended`); só sessão e cobrança respondem até o bloqueio sair.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao ia.plataforma.conectar",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Plano que nao e da pessoa nesta organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`plan_hash_mismatch`: o plano guardado nao e o registrado; nao ha o que mostrar",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/mcp/plans/{id}/execute": {
+   "post": {
+    "tags": [
+     "mcp"
+    ],
+    "summary": "`POST /v1/mcp/plans/{id}/execute` - roda os passos aprovados.",
+    "description": "A prova vem de `POST /v1/auth/plan-proofs`, com o código do autenticador\nquando o plano exige. Um passo por vez, parando no primeiro erro; o que\nficou sem resposta certa vira `unknown` e não é repetido. A execução segue\nmesmo que a tela feche.",
+    "operationId": "mcp_execute_plan",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id do plano",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AiGuideExecutePlanBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Comecou: o plano volta `running`. Repita `GET /v1/mcp/plans/{id}` ate sair de `running`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/McpPlanDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Conta bloqueada pelo teste empresarial: termo ainda não assinado ou teste encerrado sem compra. O header `x-fz-account-hold` diz qual (`trial_agreement` ou `trial_ended`); só sessão e cobrança respondem até o bloqueio sair.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao ia.plataforma.conectar, ou `delegation_disabled`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Plano que nao e da pessoa nesta organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`plan_hash_mismatch`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "`plan_expired` ou `plan_already_used`. `plan_proof_invalid` (aprovacao vencida, usada ou de outro plano), `plan_otp_required`, `plan_step_not_approved` ou `plan_step_mismatch`: o plano continua esperando",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Prova vazia ou passo que nao e do plano",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/mcp/plans/{id}/opened": {
+   "post": {
+    "tags": [
+     "mcp"
+    ],
+    "summary": "`POST /v1/mcp/plans/{id}/opened` - registra que a pessoa abriu o plano.",
+    "description": "Vale para a tela \"Ver plano de alterações\". Repetir não registra de novo.",
+    "operationId": "mcp_open_plan",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id do plano",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Registrado na trilha, uma vez so"
+     },
+     "402": {
+      "description": "Conta bloqueada pelo teste empresarial: termo ainda não assinado ou teste encerrado sem compra. O header `x-fz-account-hold` diz qual (`trial_agreement` ou `trial_ended`); só sessão e cobrança respondem até o bloqueio sair.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao ia.plataforma.conectar",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Plano que nao e da pessoa nesta organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/mcp/plans/{id}/refuse": {
+   "post": {
+    "tags": [
+     "mcp"
+    ],
+    "summary": "`POST /v1/mcp/plans/{id}/refuse` - recusa o que falta do plano.",
+    "description": "O passo que já rodou não se desfaz. Plano recusado não volta a valer.",
+    "operationId": "mcp_refuse_plan",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id do plano",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "O plano recusado: passo pendente fica `skipped`, passo feito fica `done`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/McpPlanDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Conta bloqueada pelo teste empresarial: termo ainda não assinado ou teste encerrado sem compra. O header `x-fz-account-hold` diz qual (`trial_agreement` ou `trial_ended`); só sessão e cobrança respondem até o bloqueio sair.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao ia.plataforma.conectar",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Plano que nao e da pessoa nesta organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "`plan_already_used` (terminado ou com passo em curso) ou `plan_expired`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
      "owner": "hub",
      "sync": "none"
     }
@@ -243594,6 +244428,16 @@
        }
       }
      },
+     "409": {
+      "description": "`idempotency_key` já usada com outro pedido ou por outro tipo de recurso (`idempotency_key_reused`)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
      "413": {
       "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
       "content": {
@@ -243740,6 +244584,16 @@
      },
      "404": {
       "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`idempotency_key` já usada com outro pedido ou por outro tipo de recurso (`idempotency_key_reused`)",
       "content": {
        "application/json": {
         "schema": {
@@ -253533,6 +254387,16 @@
        }
       }
      },
+     "409": {
+      "description": "`idempotency_key` já usada com outro pedido ou por outro tipo de recurso (`idempotency_key_reused`)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
      "413": {
       "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
       "content": {
@@ -253679,6 +254543,16 @@
      },
      "404": {
       "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`idempotency_key` já usada com outro pedido ou por outro tipo de recurso (`idempotency_key_reused`)",
       "content": {
        "application/json": {
         "schema": {
@@ -267068,8 +267942,8 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-substituta": "POST /v1/persons/lookup",
     "x-ferrazio-motivo-depreciacao": "O documento na query string vai para log de acesso, de proxy e para o historico do navegador. Use POST /v1/persons/lookup, com o documento no corpo.",
+    "x-ferrazio-substituta": "POST /v1/persons/lookup",
     "x-fz-locality": {
      "conflict": "hub_wins",
      "locality": "local_first",
@@ -307536,6 +308410,7 @@
       "bearer_auth": []
      }
     ],
+    "x-ferrazio-substituta": "GET /v1/ai/agents",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -307543,8 +308418,7 @@
      "owner": "hub",
      "sync": "none"
     },
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
-    "x-ferrazio-substituta": "GET /v1/ai/agents"
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
    },
    "post": {
     "tags": [
@@ -307702,14 +308576,14 @@
      }
     ],
     "x-ferrazio-substituta": "POST /v1/ai/agents",
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "queue",
      "owner": "hub",
      "sync": "none"
-    }
+    },
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
    }
   },
   "/v1/social/ai/agents/{id}": {
@@ -307819,7 +308693,6 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -307827,6 +308700,7 @@
      "owner": "hub",
      "sync": "none"
     },
+    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}",
     "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
    },
    "put": {
@@ -307995,15 +308869,15 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-substituta": "PUT /v1/ai/agents/{id}",
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "queue",
      "owner": "hub",
      "sync": "none"
-    }
+    },
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
+    "x-ferrazio-substituta": "PUT /v1/ai/agents/{id}"
    },
    "delete": {
     "tags": [
@@ -308104,6 +308978,7 @@
       "bearer_auth": []
      }
     ],
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -308111,7 +308986,6 @@
      "owner": "hub",
      "sync": "none"
     },
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-ferrazio-substituta": "DELETE /v1/ai/agents/{id}"
    }
   },
@@ -308242,6 +309116,7 @@
       "bearer_auth": []
      }
     ],
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/activate",
     "x-fz-locality": {
      "conflict": "none",
@@ -308249,8 +309124,7 @@
      "offline_write": "reject",
      "owner": "hub",
      "sync": "none"
-    },
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
+    }
    }
   },
   "/v1/social/ai/agents/{id}/documents": {
@@ -308576,15 +309450,15 @@
       "bearer_auth": []
      }
     ],
+    "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/documents",
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "queue",
      "owner": "hub",
      "sync": "none"
-    },
-    "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/documents",
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
+    }
    }
   },
   "/v1/social/ai/agents/{id}/documents/{doc_id}/markdown": {
@@ -308703,7 +309577,7 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}/documents/{doc_id}/markdown",
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -308711,7 +309585,7 @@
      "owner": "hub",
      "sync": "none"
     },
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
+    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}/documents/{doc_id}/markdown"
    },
    "put": {
     "tags": [
@@ -308889,14 +309763,14 @@
      }
     ],
     "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
+    "x-ferrazio-substituta": "PUT /v1/ai/agents/{id}/documents/{doc_id}/markdown",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "queue",
      "owner": "hub",
      "sync": "none"
-    },
-    "x-ferrazio-substituta": "PUT /v1/ai/agents/{id}/documents/{doc_id}/markdown"
+    }
    }
   },
   "/v1/social/ai/agents/{id}/documents/{doc_id}/original": {
@@ -309026,15 +309900,15 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
-    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}/documents/{doc_id}/original",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "read_only",
      "owner": "hub",
      "sync": "none"
-    }
+    },
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
+    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}/documents/{doc_id}/original"
    }
   },
   "/v1/social/ai/agents/{id}/documents/{doc_id}/release": {
@@ -309163,6 +310037,7 @@
       "bearer_auth": []
      }
     ],
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -309170,8 +310045,7 @@
      "owner": "hub",
      "sync": "none"
     },
-    "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/documents/{doc_id}/release",
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
+    "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/documents/{doc_id}/release"
    }
   },
   "/v1/social/ai/agents/{id}/model": {
@@ -309342,14 +310216,14 @@
      }
     ],
     "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
+    "x-ferrazio-substituta": "PUT /v1/ai/agents/{id}/model",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "reject",
      "owner": "hub",
      "sync": "none"
-    },
-    "x-ferrazio-substituta": "PUT /v1/ai/agents/{id}/model"
+    }
    }
   },
   "/v1/social/ai/agents/{id}/search": {
@@ -309678,14 +310552,14 @@
      }
     ],
     "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
+    "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/simulate",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "reject",
      "owner": "hub",
      "sync": "none"
-    },
-    "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/simulate"
+    }
    }
   },
   "/v1/social/ai/agents/{id}/status": {
@@ -309845,6 +310719,7 @@
       "bearer_auth": []
      }
     ],
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-ferrazio-substituta": "POST /v1/ai/agents/{id}/status",
     "x-fz-locality": {
      "conflict": "none",
@@ -309852,8 +310727,7 @@
      "offline_write": "reject",
      "owner": "hub",
      "sync": "none"
-    },
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
+    }
    }
   },
   "/v1/social/ai/agents/{id}/turns": {
@@ -309993,15 +310867,15 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
-    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}/turns",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "read_only",
      "owner": "hub",
      "sync": "none"
-    }
+    },
+    "x-ferrazio-substituta": "GET /v1/ai/agents/{id}/turns",
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
    }
   },
   "/v1/social/ai/documents/{id}": {
@@ -310210,7 +311084,6 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-substituta": "GET /v1/ai/agents/profile",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -310218,6 +311091,7 @@
      "owner": "hub",
      "sync": "none"
     },
+    "x-ferrazio-substituta": "GET /v1/ai/agents/profile",
     "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
    },
    "put": {
@@ -310365,7 +311239,6 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-ferrazio-substituta": "PUT /v1/ai/agents/profile",
     "x-fz-locality": {
      "conflict": "none",
@@ -310373,7 +311246,8 @@
      "offline_write": "queue",
      "owner": "hub",
      "sync": "none"
-    }
+    },
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
    }
   },
   "/v1/social/ai/settings": {
@@ -310473,14 +311347,14 @@
      }
     ],
     "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
+    "x-ferrazio-substituta": "GET /v1/ai/agents/settings",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "read_only",
      "owner": "hub",
      "sync": "none"
-    },
-    "x-ferrazio-substituta": "GET /v1/ai/agents/settings"
+    }
    },
    "put": {
     "tags": [
@@ -310627,8 +311501,8 @@
       "bearer_auth": []
      }
     ],
-    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-ferrazio-substituta": "PUT /v1/ai/agents/settings",
+    "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta.",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -310794,6 +311668,7 @@
       "bearer_auth": []
      }
     ],
+    "x-ferrazio-substituta": "GET /v1/ai/agents/usage",
     "x-fz-locality": {
      "conflict": "none",
      "locality": "remote_only",
@@ -310801,8 +311676,723 @@
      "owner": "hub",
      "sync": "none"
     },
-    "x-ferrazio-substituta": "GET /v1/ai/agents/usage",
     "x-ferrazio-motivo-depreciacao": "Use a mesma operacao sob /v1/ai/agents; mesmo corpo e mesma resposta."
+   }
+  },
+  "/v1/social/assignment-policies": {
+   "get": {
+    "tags": [
+     "social"
+    ],
+    "summary": "As regras de atendimento da organização.",
+    "description": "A regra diz quem recebe a conversa do cliente que volta. Vale a mais\nespecífica: a do canal ou da unidade no lugar da regra da organização.",
+    "operationId": "social_list_assignment_policies",
+    "responses": {
+     "200": {
+      "description": "As regras da organizacao da sessao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialAssignmentPoliciesDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/social/assignment-policies/organization": {
+   "put": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Grava a regra de atendimento da organização inteira.",
+    "description": "Cria ou troca a regra. Vale para todo canal e unidade sem regra própria.",
+    "operationId": "social_set_organization_assignment_policy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocialSetAssignmentPolicyBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "A regra gravada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialAssignmentPolicyDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.configure",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Modo, janela, espera ou combinacao invalidos, ou campo desconhecido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   },
+   "delete": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Apaga a regra de atendimento da organização.",
+    "description": "Canal ou unidade com regra própria segue com a dele; o resto volta à\natribuição manual.",
+    "operationId": "social_delete_organization_assignment_policy",
+    "responses": {
+     "200": {
+      "description": "Se havia regra para apagar",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialAssignmentPolicyDeletedDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.configure",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/social/assignment-policies/{scope_kind}/{scope_id}": {
+   "put": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Grava a regra de atendimento de um canal ou de uma unidade.",
+    "description": "Cria ou troca a regra, que vale no lugar da regra da organização.",
+    "operationId": "social_set_assignment_policy",
+    "parameters": [
+     {
+      "name": "scope_kind",
+      "in": "path",
+      "description": "`connection` (canal) ou `unit` (unidade)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "scope_id",
+      "in": "path",
+      "description": "Id do canal ou da unidade",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocialSetAssignmentPolicyBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "A regra gravada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialAssignmentPolicyDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.configure",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Canal inexistente ou de outra organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Modo, janela, espera ou combinacao invalidos, ou campo desconhecido, escopo desconhecido ou unidade fora da organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   },
+   "delete": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Apaga a regra de atendimento de um canal ou de uma unidade.",
+    "description": "O canal ou a unidade volta a seguir a regra da organização.",
+    "operationId": "social_delete_assignment_policy",
+    "parameters": [
+     {
+      "name": "scope_kind",
+      "in": "path",
+      "description": "`connection` (canal) ou `unit` (unidade)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "scope_id",
+      "in": "path",
+      "description": "Id do canal ou da unidade",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Se havia regra para apagar",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialAssignmentPolicyDeletedDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.configure",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Escopo desconhecido ou id malformado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
    }
   },
   "/v1/social/bot/rules": {
@@ -317120,6 +318710,517 @@
     }
    }
   },
+  "/v1/social/contact-owners": {
+   "get": {
+    "tags": [
+     "social"
+    ],
+    "summary": "A carteira de contatos da organização.",
+    "description": "Filtra por responsável ou pelos contatos sem responsável. Contato que nunca\nteve responsável não aparece.\n\nO nome, o endereço e a conversa mais recente do contato só vêm para quem\ntambém tem `social.conversation.read`; sem ela, os três são `null`.",
+    "operationId": "social_list_contact_owners",
+    "parameters": [
+     {
+      "name": "owner_member_id",
+      "in": "query",
+      "description": "Só os contatos deste membro.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "orphaned_only",
+      "in": "query",
+      "description": "`true` = só os contatos sem responsável. Ausente = `false`.",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "orphaned_from_member_id",
+      "in": "query",
+      "description": "Só os contatos sem responsável que eram deste membro.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "description": "Tamanho da página. Aparado pelo serviço (default 50, teto 200).",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "page_token",
+      "in": "query",
+      "description": "Cursor **opaco** da página seguinte. O cliente devolve o que recebeu.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Uma pagina da carteira",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialContactOwnersPageDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Filtro desconhecido ou de tipo errado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.configure",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Id ou cursor malformado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/social/contact-owners/adopt": {
+   "post": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Dá a um membro os contatos sem responsável.",
+    "description": "Todos os da organização, ou só os que eram de um membro. Com `complete`\nfalso, ou se o pedido estourar o tempo, repita o mesmo pedido.",
+    "operationId": "social_adopt_orphaned_contacts",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocialAdoptOrphanedContactsBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Quantos contatos mudaram",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialContactPortfolioMoveDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.configure",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Id malformado, ou membro inativo ou de outra organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/social/contact-owners/transfer": {
+   "post": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Passa a carteira inteira de um membro a outro.",
+    "description": "Sem sucessor, os contatos ficam sem responsável e a conversa nova deles vai\npara a fila. Com `complete` falso, ou se o pedido estourar o tempo, repita o\nmesmo pedido: ele continua de onde parou.",
+    "operationId": "social_transfer_contact_portfolio",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocialTransferContactPortfolioBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Quantos contatos mudaram",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialContactPortfolioMoveDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.connection.configure",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Id malformado, sucessor igual a quem sai, inativo ou de outra organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
   "/v1/social/conversations": {
    "get": {
     "tags": [
@@ -318050,6 +320151,314 @@
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "queue",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/social/conversations/{id}/contact-owner": {
+   "get": {
+    "tags": [
+     "social"
+    ],
+    "summary": "O responsável pelo contato de uma conversa.",
+    "description": "Traz também as trocas de responsável. Contato que nunca teve responsável\nsai com `owner_member_id` e `updated_at` nulos.",
+    "operationId": "social_get_contact_owner",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id da conversa",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "O responsavel e as trocas",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialContactOwnerDetailDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.conversation.read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Conversa inexistente ou fora do alcance da sessao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Id malformado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   },
+   "put": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Troca o responsável pelo contato de uma conversa.",
+    "description": "Muda só este contato, e a troca fica no histórico dele.",
+    "operationId": "social_transfer_contact_owner",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id da conversa",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocialTransferContactOwnerBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "O responsavel depois da troca",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialContactOwnerDetailDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.conversation.assign",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Conversa inexistente ou fora do alcance da sessao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado antes da leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Id malformado, ou membro inativo ou de outra organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
      "owner": "hub",
      "sync": "none"
     }
@@ -319822,6 +322231,162 @@
      "conflict": "none",
      "locality": "remote_only",
      "offline_write": "queue",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/social/conversations/{id}/service-sessions": {
+   "get": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Os atendimentos de uma conversa, com o protocolo de cada um.",
+    "description": "Do mais novo para o mais velho; o que tem `closed_at` nulo está aberto.",
+    "operationId": "social_list_conversation_service_sessions",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id da conversa",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "Quantos atendimentos, do mais novo. Aparado pelo serviço (default 20,\nteto 100).",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "minimum": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Os atendimentos, do mais novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialServiceSessionsDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Parametro desconhecido ou de tipo errado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.conversation.read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Conversa inexistente ou fora do alcance da sessao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Id malformado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
      "owner": "hub",
      "sync": "none"
     }
@@ -329523,6 +332088,151 @@
      },
      "422": {
       "description": "Numero implausivel",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite de chamadas excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O tempo limite da chamada estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/social/service-sessions": {
+   "get": {
+    "tags": [
+     "social"
+    ],
+    "summary": "Procura um atendimento pelo protocolo.",
+    "description": "Só na organização da sessão. Protocolo que não existe devolve a lista vazia.",
+    "operationId": "social_find_service_sessions_by_protocol",
+    "parameters": [
+     {
+      "name": "protocol",
+      "in": "query",
+      "description": "O protocolo, como o cliente dita: espaço, ponto, hífen e barra são\nignorados.",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Os atendimentos com o protocolo (vazio = nenhum)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocialServiceSessionsDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Protocolo ausente ou parametro desconhecido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Modulo social nao contratado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sem a acao social.conversation.read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Sem organizacao na sessao (code organization_required)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Protocolo malformado",
       "content": {
        "application/json": {
         "schema": {
@@ -351194,6 +353904,16 @@
      },
      "404": {
       "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. Sem credencial válida, a resposta também é 404.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`idempotency_key_reused`: a chave já recebeu outras linhas ou quantidades desta ordem",
       "content": {
        "application/json": {
         "schema": {
@@ -374421,6 +377141,7 @@
      "limits",
      "allowed_domains",
      "handoff_phrases",
+     "send_protocol",
      "activated_at",
      "activated_by_member_id",
      "archived_at"
@@ -374488,7 +377209,7 @@
      },
      "greeting": {
       "type": "string",
-      "description": "Apresentação na primeira resposta. Vazio = a padrão."
+      "description": "Apresentação na primeira resposta. Vazio = nenhuma frase pronta."
      },
      "handoff_message": {
       "type": "string",
@@ -374541,6 +377262,10 @@
      "scope": {
       "$ref": "#/components/schemas/AgentTopicScope",
       "description": "Assuntos permitidos e proibidos."
+     },
+     "send_protocol": {
+      "type": "boolean",
+      "description": "O agente manda ao cliente o número de protocolo do atendimento."
      },
      "sensitive_topics_off": {
       "type": "array",
@@ -375002,8 +377727,8 @@
         "maxItems": 100
        }
       ],
-      "deprecated": true,
-      "x-ferrazio-motivo-depreciacao": "Atribua o agente pelo numero, em PUT /v1/social/connections/{id}/ai-agent. Segue aceito."
+      "x-ferrazio-motivo-depreciacao": "Atribua o agente pelo numero, em PUT /v1/social/connections/{id}/ai-agent. Segue aceito.",
+      "deprecated": true
      },
      "facts": {
       "type": "string",
@@ -375012,7 +377737,7 @@
      },
      "greeting": {
       "type": "string",
-      "description": "Apresentação na primeira resposta da conversa. Vazio = a padrão, que diz\nque é um assistente automático.",
+      "description": "Apresentação na primeira resposta da conversa, como a empresa escreveu.\nVazio = nenhuma frase pronta: o agente segue as instruções.",
       "maxLength": 4000
      },
      "handoff_message": {
@@ -375090,6 +377815,13 @@
         "type": "null"
        }
       ]
+     },
+     "send_protocol": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "Mandar ao cliente o número de protocolo do atendimento, na primeira\nfala do agente e no encerramento. Ausente = manter o gravado (na\ncriação, não manda)."
      },
      "sensitive_topics_off": {
       "type": "array",
@@ -376428,7 +379160,7 @@
       "items": {
        "$ref": "#/components/schemas/AiChainStepDto"
       },
-      "description": "A cadeia que vale agora, terminando no padrão proprietário: o modelo\nexterno sem aceite do provedor já sai daqui."
+      "description": "A cadeia que vale agora, terminando no padrão proprietário: o modelo\nexterno sem o aceite único já sai daqui."
      },
      "model_ids": {
       "type": "array",
@@ -377039,6 +379771,13 @@
       ],
       "description": "Por que falhou: `ai_model_unavailable`, `ai_stream_interrupted` ou\n`ai_chat_abandoned`. `null` fora de `failed`."
      },
+     "files": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AiChatMessageFile"
+      },
+      "description": "Os arquivos mandados com esta pergunta ao Assistente de uso, na ordem do\nenvio. Vazio no chat e nas respostas."
+     },
      "finished_at": {
       "type": [
        "string",
@@ -377084,6 +379823,38 @@
      "status": {
       "$ref": "#/components/schemas/AiChatMessageStatus",
       "description": "`streaming`, `done`, `stopped` ou `failed`."
+     }
+    }
+   },
+   "AiChatMessageFile": {
+    "type": "object",
+    "description": "Um arquivo mandado com a pergunta.",
+    "required": [
+     "id",
+     "content_type",
+     "size_bytes",
+     "name"
+    ],
+    "properties": {
+     "content_type": {
+      "type": "string",
+      "description": "O tipo."
+     },
+     "id": {
+      "type": "string",
+      "description": "O id no Files (snowflake em texto)."
+     },
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "O nome atual. `null` quando a pessoa não abre mais o arquivo, ou quando\no Files não respondeu a tempo."
+     },
+     "size_bytes": {
+      "type": "integer",
+      "format": "int64",
+      "description": "O tamanho em bytes."
      }
     }
    },
@@ -377869,9 +380640,29 @@
      "value"
     ],
     "properties": {
+     "from_step": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32",
+      "description": "O passo que vai criar o registro que entra aqui; o título dele está em\n`steps`. Ausente quando o valor já é conhecido.",
+      "minimum": 1
+     },
      "label": {
       "type": "string",
       "description": "O nome do campo, tirado do contrato da rota."
+     },
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "O nome do registro, quando o valor é o id dele: lido agora, com a sessão\nda pessoa. Mostre os dois. Ausente quando não é id ou não há nome."
+     },
+     "name_missing": {
+      "type": "boolean",
+      "description": "`true`: o valor é um id e não deu para ler o nome. Mostre o id e avise."
      },
      "value": {
       "type": "string",
@@ -378122,6 +380913,14 @@
      "accepts_restart": {
       "type": "boolean",
       "description": "Retomada, o mesmo de `AiChatSendBody.accepts_restart`:\n`true` diz que a tela trata o evento `restart`. As fontes e o título\nnão se repetem na retomada."
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Ids dos arquivos do Files que a pessoa anexou, até 10. Pede\n`accepts_plans`. O assistente recebe o nome, nunca o conteúdo, e pode\nusar o arquivo num plano (importar a planilha, anexar o documento).",
+      "maxItems": 10
      },
      "request_key": {
       "type": "string",
@@ -378525,7 +381324,7 @@
        "string",
        "null"
       ],
-      "description": "Quando a organização aceitou o externo (RFC 3339). `null` = não\naceitou."
+      "description": "Quando a organização deu o aceite único, no modelo externo (RFC 3339).\n`null` = sem aceite, ou modelo proprietário."
      },
      "is_default": {
       "type": "boolean",
@@ -378599,22 +381398,22 @@
        "null"
       ],
       "format": "date-time",
-      "description": "Quando a organização aceitou (RFC 3339). `null` = sem aceite."
+      "description": "Quando o aceite único foi dado (RFC 3339). `null` = sem aceite, ou\nprovedor proprietário."
      },
      "accepted_by_member_id": {
       "type": [
        "string",
        "null"
       ],
-      "description": "Quem aceitou (membro). `null` = sem aceite."
+      "description": "Quem deu o aceite único (membro). `null` = sem aceite, ou provedor\nproprietário."
      },
      "consented": {
       "type": "boolean",
-      "description": "O aceite vale agora."
+      "description": "O provedor é externo e o aceite único da I.A. vale agora."
      },
      "external": {
       "type": "boolean",
-      "description": "O dado sai da Ferrazio: entrar numa cadeia exige o aceite."
+      "description": "O dado sai da Ferrazio: entrar numa cadeia exige o aceite único."
      },
      "name": {
       "type": "string",
@@ -394409,7 +397208,9 @@
     "properties": {
      "accept_external": {
       "type": "boolean",
-      "description": "A pessoa aceitou que o dado do uso sai para o provedor de fora da\nFerrazio. Obrigatório para modelo externo."
+      "description": "OBSOLETO: aceito e ignorado, para o cliente antigo não\ntomar 422 de campo desconhecido. Vale o aceite único,\n`POST /v1/integrations/ai/consent`.",
+      "deprecated": true,
+      "x-ferrazio-motivo-depreciacao": "Aceito e ignorado. Vale o aceite unico da organizacao, em POST /v1/integrations/ai/consent."
      },
      "model_id": {
       "type": "string",
@@ -398508,20 +401309,6 @@
       "description": "Cursor **opaco** da próxima página; vazio quando acabou. O cliente\ndevolve o que recebeu e nunca o monta."
      }
     }
-   },
-   "ConsentAiProviderBody": {
-    "type": "object",
-    "description": "O corpo do `POST /v1/integrations/ai/consents`.",
-    "required": [
-     "provider_id"
-    ],
-    "properties": {
-     "provider_id": {
-      "type": "string",
-      "description": "Id do provedor externo (snowflake em texto)."
-     }
-    },
-    "additionalProperties": false
    },
    "ContactDto": {
     "type": "object",
@@ -453196,6 +455983,7 @@
      "user_name",
      "scopes",
      "created_at",
+     "resource",
      "last_used_at"
     ],
     "properties": {
@@ -453223,6 +456011,10 @@
       ],
       "format": "date-time",
       "description": "Último uso (RFC 3339, UTC); `null` = nunca."
+     },
+     "resource": {
+      "type": "string",
+      "description": "O servidor a que a conexão dá acesso (a documentação ou a plataforma)."
      },
      "scopes": {
       "type": "array",
@@ -453444,6 +456236,66 @@
        "null"
       ],
       "description": "Detalhe legível, quando houver."
+     }
+    }
+   },
+   "McpPlanDto": {
+    "type": "object",
+    "description": "O plano como a pessoa o lê, conferido com o registrado.",
+    "required": [
+     "id",
+     "client_name",
+     "plan_hash",
+     "summary",
+     "level",
+     "needs",
+     "status",
+     "expires_at",
+     "steps"
+    ],
+    "properties": {
+     "client_name": {
+      "type": "string",
+      "description": "O nome que a I.A. declarou ao se conectar. É dado de fora: mostre como\ntexto, nunca como selo da Ferrazio."
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Até quando pode ser aprovado (RFC 3339)."
+     },
+     "id": {
+      "type": "string",
+      "description": "Id do plano (snowflake em texto)."
+     },
+     "level": {
+      "type": "integer",
+      "format": "int32",
+      "description": "O maior nível entre os passos.",
+      "maximum": 4,
+      "minimum": 1
+     },
+     "needs": {
+      "$ref": "#/components/schemas/AiGuidePlanNeeds",
+      "description": "A maior exigência entre os passos."
+     },
+     "plan_hash": {
+      "type": "string",
+      "description": "O hash a mandar em `POST /v1/auth/plan-proofs`."
+     },
+     "status": {
+      "$ref": "#/components/schemas/AiGuidePlanStatus",
+      "description": "Em que pé está. Entre um passo e outro volta a `proposed`."
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AiGuidePlanStep"
+      },
+      "description": "Os passos, em ordem."
+     },
+     "summary": {
+      "type": "string",
+      "description": "O resumo escrito pela I.A. É o único texto dela no cartão."
      }
     }
    },
@@ -471221,6 +474073,48 @@
      }
     }
    },
+   "ProtectedResourceDto": {
+    "type": "object",
+    "description": "Metadados do recurso protegido (RFC 9728).",
+    "required": [
+     "resource",
+     "authorization_servers",
+     "scopes_supported",
+     "bearer_methods_supported",
+     "resource_name"
+    ],
+    "properties": {
+     "authorization_servers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Quem emite o token."
+     },
+     "bearer_methods_supported": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Sempre `header`."
+     },
+     "resource": {
+      "type": "string",
+      "description": "O valor de `resource` ao pedir o token."
+     },
+     "resource_name": {
+      "type": "string",
+      "description": "O nome para mostrar à pessoa."
+     },
+     "scopes_supported": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Os escopos aceitos."
+     }
+    }
+   },
    "ProvenanceEntryDto": {
     "type": "object",
     "description": "De onde veio cada alíquota - o que torna o cálculo auditável.",
@@ -471852,10 +474746,22 @@
      "qr_code",
      "boleto_barcode",
      "boleto_url",
+     "amount",
      "crypto",
      "due_date"
     ],
     "properties": {
+     "amount": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/DecimalText",
+        "description": "Quanto este instrumento cobra, decimal em texto na moeda da cesta\n(`null` em `crypto`, onde vale `crypto.fiat_amount`)."
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "boleto_barcode": {
       "type": "string",
       "description": "Linha digitável do boleto (vazio fora do boleto)."
@@ -492753,6 +495659,180 @@
     },
     "additionalProperties": false
    },
+   "SocialAdoptOrphanedContactsBody": {
+    "type": "object",
+    "description": "Corpo de assumir contatos sem responsável.",
+    "required": [
+     "member_id"
+    ],
+    "properties": {
+     "member_id": {
+      "type": "string",
+      "description": "Quem recebe. Tem de estar ativo na organização da sessão.",
+      "maxLength": 20,
+      "minLength": 1
+     },
+     "orphaned_from_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Só os contatos que eram deste membro. Ausente = todos os que estão sem\nresponsável na organização.",
+      "maxLength": 20,
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false
+   },
+   "SocialAssignmentFallbackKind": {
+    "type": "string",
+    "description": "O que fazer com o responsável ausente.",
+    "enum": [
+     "queue",
+     "wait_then_queue"
+    ]
+   },
+   "SocialAssignmentModeKind": {
+    "type": "string",
+    "description": "Quem recebe a conversa que volta.",
+    "enum": [
+     "per_session",
+     "window",
+     "portfolio"
+    ]
+   },
+   "SocialAssignmentPoliciesDto": {
+    "type": "object",
+    "description": "As regras de atendimento da organização.",
+    "required": [
+     "items"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SocialAssignmentPolicyDto"
+      },
+      "description": "As regras gravadas. Vazio = nenhuma, e a atribuição segue manual."
+     }
+    }
+   },
+   "SocialAssignmentPolicyDeletedDto": {
+    "type": "object",
+    "description": "O resultado de apagar uma regra.",
+    "required": [
+     "deleted"
+    ],
+    "properties": {
+     "deleted": {
+      "type": "boolean",
+      "description": "`false` = não havia regra gravada ali."
+     }
+    }
+   },
+   "SocialAssignmentPolicyDto": {
+    "type": "object",
+    "description": "Uma regra de atendimento gravada.",
+    "required": [
+     "id",
+     "scope_kind",
+     "mode",
+     "window_end_of_day",
+     "fallback",
+     "distribution",
+     "created_at",
+     "updated_at",
+     "fallback_wait_minutes",
+     "organization_id",
+     "scope_id",
+     "updated_by_member_id",
+     "window_hours"
+    ],
+    "properties": {
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando nasceu (RFC3339)."
+     },
+     "distribution": {
+      "$ref": "#/components/schemas/SocialQueueDistributionKind",
+      "description": "Como a fila é distribuída. Só leitura."
+     },
+     "fallback": {
+      "$ref": "#/components/schemas/SocialAssignmentFallbackKind",
+      "description": "`queue` ou `wait_then_queue`."
+     },
+     "fallback_wait_minutes": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32",
+      "description": "Minutos de espera. `null` com `queue`.",
+      "minimum": 0
+     },
+     "id": {
+      "type": "string",
+      "description": "Id."
+     },
+     "mode": {
+      "$ref": "#/components/schemas/SocialAssignmentModeKind",
+      "description": "`per_session`, `window` ou `portfolio`."
+     },
+     "organization_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "A organização dona da regra."
+     },
+     "scope_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "O canal ou a unidade. `null` na regra da organização."
+     },
+     "scope_kind": {
+      "$ref": "#/components/schemas/SocialAssignmentScopeKind",
+      "description": "`organization`, `connection` ou `unit`."
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando mudou (RFC3339)."
+     },
+     "updated_by_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quem gravou por último. `null` = sem membro."
+     },
+     "window_end_of_day": {
+      "type": "boolean",
+      "description": "A janela vai até o fim do dia."
+     },
+     "window_hours": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32",
+      "description": "Horas da janela. `null` fora do modo `window` ou com janela até o fim\ndo dia.",
+      "minimum": 0
+     }
+    }
+   },
+   "SocialAssignmentScopeKind": {
+    "type": "string",
+    "description": "A quem a regra de atendimento vale.",
+    "enum": [
+     "organization",
+     "connection",
+     "unit"
+    ]
+   },
    "SocialCaptionRule": {
     "type": "string",
     "description": "Regra da legenda de um formato: só documenta os valores, o\nfio é texto.",
@@ -492804,6 +495884,199 @@
      "person",
      "group"
     ]
+   },
+   "SocialContactOwnerChangeDto": {
+    "type": "object",
+    "description": "Uma troca de responsável.",
+    "required": [
+     "reason",
+     "created_at",
+     "actor_member_id",
+     "from_member_id",
+     "to_member_id"
+    ],
+    "properties": {
+     "actor_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quem fez a troca. `null` = o sistema."
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando (RFC3339)."
+     },
+     "from_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quem respondia. `null` = ninguém."
+     },
+     "reason": {
+      "$ref": "#/components/schemas/SocialContactOwnerChangeReason",
+      "description": "`manual`, `successor`, `member_left` ou `orphan_adopted`."
+     },
+     "to_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quem passou a responder. `null` = ninguém."
+     }
+    }
+   },
+   "SocialContactOwnerChangeReason": {
+    "type": "string",
+    "description": "Por que o responsável mudou.",
+    "enum": [
+     "manual",
+     "successor",
+     "member_left",
+     "orphan_adopted"
+    ]
+   },
+   "SocialContactOwnerDetailDto": {
+    "type": "object",
+    "description": "O responsável pelo contato de uma conversa, com as trocas.",
+    "required": [
+     "owner",
+     "history"
+    ],
+    "properties": {
+     "history": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SocialContactOwnerChangeDto"
+      },
+      "description": "As trocas, da mais nova."
+     },
+     "owner": {
+      "$ref": "#/components/schemas/SocialContactOwnerDto",
+      "description": "O responsável de agora."
+     }
+    }
+   },
+   "SocialContactOwnerDto": {
+    "type": "object",
+    "description": "O responsável por um contato, na lista da carteira.",
+    "required": [
+     "contact_id",
+     "contact_display_name",
+     "contact_identifier",
+     "latest_conversation_id",
+     "organization_id",
+     "orphaned_from_member_id",
+     "owner_member_id",
+     "updated_at",
+     "updated_by_member_id"
+    ],
+    "properties": {
+     "contact_display_name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "O nome que o contato usa no canal. Vem só na lista da carteira e para\nquem pode ler conversas (`social.conversation.read`). `null` = o canal\nnão informou, ou fora desses casos."
+     },
+     "contact_id": {
+      "type": "string",
+      "description": "O contato."
+     },
+     "contact_identifier": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "O endereço do contato no canal: telefone só com dígitos no WhatsApp, id\nda conta no Instagram. Mesmas condições de `contact_display_name`."
+     },
+     "latest_conversation_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "A conversa mais recente do contato nesta organização, para abrir a\npartir da lista. Mesmas condições de `contact_display_name`; `null`\ntambém quando não há conversa."
+     },
+     "organization_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "A organização da carteira."
+     },
+     "orphaned_from_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "De quem era o contato que ficou sem responsável. `null` = de ninguém."
+     },
+     "owner_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "O responsável. `null` = sem responsável."
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "Quando mudou (RFC3339). `null` = nunca teve responsável."
+     },
+     "updated_by_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quem mudou por último. `null` = sem membro."
+     }
+    }
+   },
+   "SocialContactOwnersPageDto": {
+    "type": "object",
+    "description": "Página da carteira de contatos.",
+    "required": [
+     "items",
+     "next_page_token"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SocialContactOwnerDto"
+      },
+      "description": "Os contatos com registro na carteira."
+     },
+     "next_page_token": {
+      "type": "string",
+      "description": "Cursor da página seguinte. Vazio = acabou."
+     }
+    }
+   },
+   "SocialContactPortfolioMoveDto": {
+    "type": "object",
+    "description": "O resultado de mover contatos em massa.",
+    "required": [
+     "moved",
+     "complete"
+    ],
+    "properties": {
+     "complete": {
+      "type": "boolean",
+      "description": "`false` = sobrou contato; repita o mesmo pedido para continuar."
+     },
+     "moved": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Quantos contatos mudaram nesta chamada.",
+      "minimum": 0
+     }
+    }
    },
    "SocialConversationBox": {
     "type": "string",
@@ -493993,6 +497266,13 @@
      }
     }
    },
+   "SocialQueueDistributionKind": {
+    "type": "string",
+    "description": "Como a fila é distribuída.",
+    "enum": [
+     "manual"
+    ]
+   },
    "SocialReplyPrivateBody": {
     "type": "object",
     "description": "Corpo da resposta em particular.",
@@ -494144,6 +497424,191 @@
      "simple",
      "attendance"
     ]
+   },
+   "SocialServiceSessionCloseReason": {
+    "type": "string",
+    "description": "Por que o atendimento fechou.",
+    "enum": [
+     "manual",
+     "idle",
+     "window_end"
+    ]
+   },
+   "SocialServiceSessionDto": {
+    "type": "object",
+    "description": "Um atendimento, com o protocolo dele.",
+    "required": [
+     "id",
+     "conversation_id",
+     "contact_id",
+     "protocol",
+     "opened_at",
+     "open_reason",
+     "routing",
+     "assignee_member_id",
+     "close_reason",
+     "closed_at",
+     "organization_id",
+     "routed_member_id"
+    ],
+    "properties": {
+     "assignee_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quem atende, ou atendeu por último. `null` = ninguém."
+     },
+     "close_reason": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/SocialServiceSessionCloseReason",
+        "description": "`manual`, `idle` ou `window_end`. `null` = ainda aberto."
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "closed_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "Quando fechou (RFC3339). `null` = ainda aberto."
+     },
+     "contact_id": {
+      "type": "string",
+      "description": "O contato."
+     },
+     "conversation_id": {
+      "type": "string",
+      "description": "A conversa."
+     },
+     "id": {
+      "type": "string",
+      "description": "Id."
+     },
+     "open_reason": {
+      "$ref": "#/components/schemas/SocialServiceSessionOpenReason",
+      "description": "`customer_message` ou `continued`."
+     },
+     "opened_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando abriu (RFC3339)."
+     },
+     "organization_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "A organização do atendimento."
+     },
+     "protocol": {
+      "type": "string",
+      "description": "O número que o cliente recebe."
+     },
+     "routed_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "A pessoa para quem a regra encaminhou. `null` = nenhuma."
+     },
+     "routing": {
+      "$ref": "#/components/schemas/SocialServiceSessionRouting",
+      "description": "`legacy`, `queue`, `member`, `orphan` ou `hold`."
+     }
+    }
+   },
+   "SocialServiceSessionOpenReason": {
+    "type": "string",
+    "description": "Por que o atendimento abriu.",
+    "enum": [
+     "customer_message",
+     "continued"
+    ]
+   },
+   "SocialServiceSessionRouting": {
+    "type": "string",
+    "description": "Para onde o atendimento foi ao abrir.",
+    "enum": [
+     "legacy",
+     "queue",
+     "member",
+     "orphan",
+     "hold"
+    ]
+   },
+   "SocialServiceSessionsDto": {
+    "type": "object",
+    "description": "Lista de atendimentos.",
+    "required": [
+     "items"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SocialServiceSessionDto"
+      },
+      "description": "Os atendimentos, do mais novo."
+     }
+    }
+   },
+   "SocialSetAssignmentPolicyBody": {
+    "type": "object",
+    "description": "Corpo de gravar uma regra de atendimento. Substitui a regra inteira.",
+    "required": [
+     "mode"
+    ],
+    "properties": {
+     "fallback": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/SocialAssignmentFallbackKind",
+        "description": "Com o responsável ausente: `queue` (fila na hora) ou `wait_then_queue`\n(espera antes da fila). Ausente = `queue`."
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fallback_wait_minutes": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32",
+      "description": "Minutos de espera, de 1 a 1440. Obrigatório com `wait_then_queue` e\nrecusado com `queue`.",
+      "maximum": 1440,
+      "minimum": 1
+     },
+     "mode": {
+      "$ref": "#/components/schemas/SocialAssignmentModeKind",
+      "description": "`per_session` (cada atendimento na fila), `window` (o último atendente\ncontinua dentro da janela) ou `portfolio` (responsável fixo)."
+     },
+     "window_end_of_day": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "`true` = a janela vai até o fim do dia, no lugar das horas. Só com\n`mode` `window`. Ausente = `false`."
+     },
+     "window_hours": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32",
+      "description": "Horas da janela, de 1 a 720. Só com `mode` `window` e sem\n`window_end_of_day`. Ausente no modo `window` = 24.",
+      "maximum": 720,
+      "minimum": 1
+     }
+    },
+    "additionalProperties": false
    },
    "SocialSetCurrentLiveItemBody": {
     "type": "object",
@@ -494348,6 +497813,47 @@
       "description": "Token da próxima página; vazio no fim."
      }
     }
+   },
+   "SocialTransferContactOwnerBody": {
+    "type": "object",
+    "description": "Corpo de trocar o responsável pelo contato de uma conversa.",
+    "required": [
+     "member_id"
+    ],
+    "properties": {
+     "member_id": {
+      "type": "string",
+      "description": "O membro que passa a responder pelo contato. Tem de estar ativo na\norganização da sessão.",
+      "maxLength": 20,
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false
+   },
+   "SocialTransferContactPortfolioBody": {
+    "type": "object",
+    "description": "Corpo de passar a carteira inteira de um membro.",
+    "required": [
+     "from_member_id"
+    ],
+    "properties": {
+     "from_member_id": {
+      "type": "string",
+      "description": "De quem é a carteira.",
+      "maxLength": 20,
+      "minLength": 1
+     },
+     "successor_member_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quem recebe. Tem de estar ativo na organização da sessão e ser outra\npessoa. Ausente = sem sucessor: os contatos ficam sem responsável.",
+      "maxLength": 20,
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false
    },
    "SocialWarmupDecision": {
     "type": "string",
@@ -502176,6 +505682,15 @@
      "representative"
     ],
     "properties": {
+     "accepted_terms_version": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Versão dos termos do provedor que o representante aceitou. Sem ela o cadastro é recusado (422).",
+      "maxLength": 120,
+      "minLength": 1
+     },
      "average_ticket": {
       "type": "string",
       "description": "Ticket médio em reais, decimal em texto.",
@@ -514535,6 +518050,10 @@
   {
    "name": "ai · guide",
    "description": "Assistente de uso da plataforma: duvidas de uso respondidas pela documentacao do Training, com a tela atual de contexto e as fontes citadas. Ligado por organizacao, com tetos proprios; pago pelo uso no saldo"
+  },
+  {
+   "name": "mcp",
+   "description": "Servidor MCP da plataforma: uma I.A. de fora consulta e propõe em nome da pessoa que a conectou, e a pessoa confere, aprova ou recusa o plano"
   },
   {
    "name": "social · ai · knowledge",

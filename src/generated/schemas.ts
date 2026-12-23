@@ -1057,7 +1057,7 @@ export interface Agent {
   document_count: number;
   /** Fatos fixos autorizados. */
   facts: string;
-  /** Apresentação na primeira resposta. Vazio = a padrão. */
+  /** Apresentação na primeira resposta. Vazio = nenhuma frase pronta. */
   greeting: string;
   /** O que o cliente ouve na passagem para humano. Vazio = a padrão. */
   handoff_message: string;
@@ -1081,6 +1081,8 @@ export interface Agent {
   schedule: AgentSchedule;
   /** Assuntos permitidos e proibidos. */
   scope: AgentTopicScope;
+  /** O agente manda ao cliente o número de protocolo do atendimento. */
+  send_protocol: boolean;
   /**
    * Assuntos sensíveis desligados: o agente trata deles com o modelo.
    * Vazio = todos passam para humano.
@@ -1333,8 +1335,8 @@ export interface AgentDraft {
    */
   facts?: string;
   /**
-   * Apresentação na primeira resposta da conversa. Vazio = a padrão, que diz
-   * que é um assistente automático.
+   * Apresentação na primeira resposta da conversa, como a empresa escreveu.
+   * Vazio = nenhuma frase pronta: o agente segue as instruções.
    */
   greeting?: string;
   /**
@@ -1370,6 +1372,12 @@ export interface AgentDraft {
   persona?: string;
   schedule?: AgentSchedule | null;
   scope?: AgentTopicScope | null;
+  /**
+   * Mandar ao cliente o número de protocolo do atendimento, na primeira
+   * fala do agente e no encerramento. Ausente = manter o gravado (na
+   * criação, não manda).
+   */
+  send_protocol?: boolean | null;
   /**
    * Assuntos sensíveis que o agente trata sozinho, com o modelo, em vez de
    * passar para humano. Vazio ou ausente = todos passam. Pedir
@@ -1965,7 +1973,7 @@ export interface AiChainDto {
   agent_id: string | null;
   /**
    * A cadeia que vale agora, terminando no padrão proprietário: o modelo
-   * externo sem aceite do provedor já sai daqui.
+   * externo sem o aceite único já sai daqui.
    */
   effective: AiChainStepDto[];
   /** A cadeia gravada para este dono, em ordem. Vazia = herda a de cima. */
@@ -2236,6 +2244,11 @@ export interface AiChatMessage {
    * `ai_chat_abandoned`. `null` fora de `failed`.
    */
   error_code: string | null;
+  /**
+   * Os arquivos mandados com esta pergunta ao Assistente de uso, na ordem do
+   * envio. Vazio no chat e nas respostas.
+   */
+  files?: AiChatMessageFile[];
   /** Fim da resposta (RFC 3339). `null` enquanto `streaming`. */
   finished_at: string | null;
   /** Tokens de entrada cobrados. */
@@ -2258,6 +2271,21 @@ export interface AiChatMessage {
   role: AiChatMessageRole;
   /** `streaming`, `done`, `stopped` ou `failed`. */
   status: AiChatMessageStatus;
+}
+
+/** Um arquivo mandado com a pergunta. */
+export interface AiChatMessageFile {
+  /** O tipo. */
+  content_type: string;
+  /** O id no Files (snowflake em texto). */
+  id: string;
+  /**
+   * O nome atual. `null` quando a pessoa não abre mais o arquivo, ou quando
+   * o Files não respondeu a tempo.
+   */
+  name: string | null;
+  /** O tamanho em bytes. */
+  size_bytes: number;
 }
 
 /** Quem escreveu a mensagem. */
@@ -2604,8 +2632,20 @@ export interface AiGuidePlanEvent {
 
 /** Um dado que o passo vai mandar. */
 export interface AiGuidePlanField {
+  /**
+   * O passo que vai criar o registro que entra aqui; o título dele está em
+   * `steps`. Ausente quando o valor já é conhecido.
+   */
+  from_step?: number | null;
   /** O nome do campo, tirado do contrato da rota. */
   label: string;
+  /**
+   * O nome do registro, quando o valor é o id dele: lido agora, com a sessão
+   * da pessoa. Mostre os dois. Ausente quando não é id ou não há nome.
+   */
+  name?: string | null;
+  /** `true`: o valor é um id e não deu para ler o nome. Mostre o id e avise. */
+  name_missing?: boolean;
   /** O valor. */
   value: string;
 }
@@ -2698,6 +2738,12 @@ export interface AiGuideSendBody {
    * não se repetem na retomada.
    */
   accepts_restart?: boolean;
+  /**
+   * Ids dos arquivos do Files que a pessoa anexou, até 10. Pede
+   * `accepts_plans`. O assistente recebe o nome, nunca o conteúdo, e pode
+   * usar o arquivo num plano (importar a planilha, anexar o documento).
+   */
+  files?: string[];
   /**
    * Chave de idempotência gerada pela tela a cada envio (`[A-Za-z0-9_-]`,
    * até 64): repetir a mesma chave não cobra de novo.
@@ -2873,8 +2919,8 @@ export interface AiModelOptionDto {
   /** O dado do uso sai da Ferrazio: escolher exige o aceite. */
   external: boolean;
   /**
-   * Quando a organização aceitou o externo (RFC 3339). `null` = não
-   * aceitou.
+   * Quando a organização deu o aceite único, no modelo externo (RFC 3339).
+   * `null` = sem aceite, ou modelo proprietário.
    */
   external_accepted_at: string | null;
   /** É o padrão do uso. */
@@ -2900,13 +2946,19 @@ export interface AiModelOptionsDto {
 
 /** Um provedor de I.A. visto pela organização: sem chave nem base. */
 export interface AiProviderOptionDto {
-  /** Quando a organização aceitou (RFC 3339). `null` = sem aceite. */
+  /**
+   * Quando o aceite único foi dado (RFC 3339). `null` = sem aceite, ou
+   * provedor proprietário.
+   */
   accepted_at: string | null;
-  /** Quem aceitou (membro). `null` = sem aceite. */
+  /**
+   * Quem deu o aceite único (membro). `null` = sem aceite, ou provedor
+   * proprietário.
+   */
   accepted_by_member_id: string | null;
-  /** O aceite vale agora. */
+  /** O provedor é externo e o aceite único da I.A. vale agora. */
   consented: boolean;
-  /** O dado sai da Ferrazio: entrar numa cadeia exige o aceite. */
+  /** O dado sai da Ferrazio: entrar numa cadeia exige o aceite único. */
   external: boolean;
   /** O nome na tela. */
   name: string;
@@ -9175,8 +9227,9 @@ export interface CheckoutsPageDto {
 /** O corpo do `PUT /v1/integrations/ai/models/{purpose}`. */
 export interface ChooseAiModelBody {
   /**
-   * A pessoa aceitou que o dado do uso sai para o provedor de fora da
-   * Ferrazio. Obrigatório para modelo externo.
+   * OBSOLETO: aceito e ignorado, para o cliente antigo não
+   * tomar 422 de campo desconhecido. Vale o aceite único,
+   * `POST /v1/integrations/ai/consent`.
    */
   accept_external?: boolean;
   /** Id do modelo (snowflake em texto). */
@@ -10802,12 +10855,6 @@ export interface ConnectionsPageDto {
    * devolve o que recebeu e nunca o monta.
    */
   next_page_token: string;
-}
-
-/** O corpo do `POST /v1/integrations/ai/consents`. */
-export interface ConsentAiProviderBody {
-  /** Id do provedor externo (snowflake em texto). */
-  provider_id: string;
 }
 
 /** Quem está do outro lado, dentro de **um** provider. */
@@ -32505,6 +32552,8 @@ export interface McpConnectionDto {
   id: string;
   /** Último uso (RFC 3339, UTC); `null` = nunca. */
   last_used_at: string | null;
+  /** O servidor a que a conexão dá acesso (a documentação ou a plataforma). */
+  resource: string;
   /** Escopos. */
   scopes: string[];
   /** Quem consentiu (Snowflake, em string). */
@@ -32595,6 +32644,31 @@ export interface McpOAuthErrorDto {
   error: string;
   /** Detalhe legível, quando houver. */
   error_description?: string | null;
+}
+
+/** O plano como a pessoa o lê, conferido com o registrado. */
+export interface McpPlanDto {
+  /**
+   * O nome que a I.A. declarou ao se conectar. É dado de fora: mostre como
+   * texto, nunca como selo da Ferrazio.
+   */
+  client_name: string;
+  /** Até quando pode ser aprovado (RFC 3339). */
+  expires_at: string;
+  /** Id do plano (snowflake em texto). */
+  id: string;
+  /** O maior nível entre os passos. */
+  level: number;
+  /** A maior exigência entre os passos. */
+  needs: AiGuidePlanNeeds;
+  /** O hash a mandar em `POST /v1/auth/plan-proofs`. */
+  plan_hash: string;
+  /** Em que pé está. Entre um passo e outro volta a `proposed`. */
+  status: AiGuidePlanStatus;
+  /** Os passos, em ordem. */
+  steps: AiGuidePlanStep[];
+  /** O resumo escrito pela I.A. É o único texto dela no cartão. */
+  summary: string;
 }
 
 /** Pedido de registro dinâmico (fallback de quem não publica CIMD). */
@@ -39775,6 +39849,20 @@ export interface ProposedInstallmentDto {
   number: number;
 }
 
+/** Metadados do recurso protegido (RFC 9728). */
+export interface ProtectedResourceDto {
+  /** Quem emite o token. */
+  authorization_servers: string[];
+  /** Sempre `header`. */
+  bearer_methods_supported: string[];
+  /** O valor de `resource` ao pedir o token. */
+  resource: string;
+  /** O nome para mostrar à pessoa. */
+  resource_name: string;
+  /** Os escopos aceitos. */
+  scopes_supported: string[];
+}
+
 /** De onde veio cada alíquota - o que torna o cálculo auditável. */
 export interface ProvenanceEntryDto {
   /** `reference_rate` | `is_item`. */
@@ -40079,6 +40167,7 @@ export interface PublicCheckoutDto {
 
 /** Instrumento de pagamento, como o **pagador anônimo** o vê. */
 export interface PublicCheckoutInstrumentDto {
+  amount: DecimalText | null;
   /** Linha digitável do boleto (vazio fora do boleto). */
   boleto_barcode: string;
   /** Endereço do boleto imprimível (vazio fora do boleto). */
@@ -48758,6 +48847,71 @@ export interface SocialAddLiveItemBody {
   variant_id: string;
 }
 
+/** Corpo de assumir contatos sem responsável. */
+export interface SocialAdoptOrphanedContactsBody {
+  /** Quem recebe. Tem de estar ativo na organização da sessão. */
+  member_id: string;
+  /**
+   * Só os contatos que eram deste membro. Ausente = todos os que estão sem
+   * responsável na organização.
+   */
+  orphaned_from_member_id?: string | null;
+}
+
+/** O que fazer com o responsável ausente. */
+export type SocialAssignmentFallbackKind = "queue" | "wait_then_queue";
+
+/** Quem recebe a conversa que volta. */
+export type SocialAssignmentModeKind = "per_session" | "window" | "portfolio";
+
+/** As regras de atendimento da organização. */
+export interface SocialAssignmentPoliciesDto {
+  /** As regras gravadas. Vazio = nenhuma, e a atribuição segue manual. */
+  items: SocialAssignmentPolicyDto[];
+}
+
+/** O resultado de apagar uma regra. */
+export interface SocialAssignmentPolicyDeletedDto {
+  /** `false` = não havia regra gravada ali. */
+  deleted: boolean;
+}
+
+/** Uma regra de atendimento gravada. */
+export interface SocialAssignmentPolicyDto {
+  /** Quando nasceu (RFC3339). */
+  created_at: string;
+  /** Como a fila é distribuída. Só leitura. */
+  distribution: SocialQueueDistributionKind;
+  /** `queue` ou `wait_then_queue`. */
+  fallback: SocialAssignmentFallbackKind;
+  /** Minutos de espera. `null` com `queue`. */
+  fallback_wait_minutes: number | null;
+  /** Id. */
+  id: string;
+  /** `per_session`, `window` ou `portfolio`. */
+  mode: SocialAssignmentModeKind;
+  /** A organização dona da regra. */
+  organization_id: string | null;
+  /** O canal ou a unidade. `null` na regra da organização. */
+  scope_id: string | null;
+  /** `organization`, `connection` ou `unit`. */
+  scope_kind: SocialAssignmentScopeKind;
+  /** Quando mudou (RFC3339). */
+  updated_at: string;
+  /** Quem gravou por último. `null` = sem membro. */
+  updated_by_member_id: string | null;
+  /** A janela vai até o fim do dia. */
+  window_end_of_day: boolean;
+  /**
+   * Horas da janela. `null` fora do modo `window` ou com janela até o fim
+   * do dia.
+   */
+  window_hours: number | null;
+}
+
+/** A quem a regra de atendimento vale. */
+export type SocialAssignmentScopeKind = "organization" | "connection" | "unit";
+
 /**
  * Regra da legenda de um formato: só documenta os valores, o
  * fio é texto.
@@ -48775,6 +48929,80 @@ export type SocialConnectionUsage = "capture" | "campaign" | "ai_attendance" | "
 
 /** Tipo de contato: só documenta os valores, o fio é texto. */
 export type SocialContactKind = "person" | "group";
+
+/** Uma troca de responsável. */
+export interface SocialContactOwnerChangeDto {
+  /** Quem fez a troca. `null` = o sistema. */
+  actor_member_id: string | null;
+  /** Quando (RFC3339). */
+  created_at: string;
+  /** Quem respondia. `null` = ninguém. */
+  from_member_id: string | null;
+  /** `manual`, `successor`, `member_left` ou `orphan_adopted`. */
+  reason: SocialContactOwnerChangeReason;
+  /** Quem passou a responder. `null` = ninguém. */
+  to_member_id: string | null;
+}
+
+/** Por que o responsável mudou. */
+export type SocialContactOwnerChangeReason = "manual" | "successor" | "member_left" | "orphan_adopted";
+
+/** O responsável pelo contato de uma conversa, com as trocas. */
+export interface SocialContactOwnerDetailDto {
+  /** As trocas, da mais nova. */
+  history: SocialContactOwnerChangeDto[];
+  /** O responsável de agora. */
+  owner: SocialContactOwnerDto;
+}
+
+/** O responsável por um contato, na lista da carteira. */
+export interface SocialContactOwnerDto {
+  /**
+   * O nome que o contato usa no canal. Vem só na lista da carteira e para
+   * quem pode ler conversas (`social.conversation.read`). `null` = o canal
+   * não informou, ou fora desses casos.
+   */
+  contact_display_name: string | null;
+  /** O contato. */
+  contact_id: string;
+  /**
+   * O endereço do contato no canal: telefone só com dígitos no WhatsApp, id
+   * da conta no Instagram. Mesmas condições de `contact_display_name`.
+   */
+  contact_identifier: string | null;
+  /**
+   * A conversa mais recente do contato nesta organização, para abrir a
+   * partir da lista. Mesmas condições de `contact_display_name`; `null`
+   * também quando não há conversa.
+   */
+  latest_conversation_id: string | null;
+  /** A organização da carteira. */
+  organization_id: string | null;
+  /** De quem era o contato que ficou sem responsável. `null` = de ninguém. */
+  orphaned_from_member_id: string | null;
+  /** O responsável. `null` = sem responsável. */
+  owner_member_id: string | null;
+  /** Quando mudou (RFC3339). `null` = nunca teve responsável. */
+  updated_at: string | null;
+  /** Quem mudou por último. `null` = sem membro. */
+  updated_by_member_id: string | null;
+}
+
+/** Página da carteira de contatos. */
+export interface SocialContactOwnersPageDto {
+  /** Os contatos com registro na carteira. */
+  items: SocialContactOwnerDto[];
+  /** Cursor da página seguinte. Vazio = acabou. */
+  next_page_token: string;
+}
+
+/** O resultado de mover contatos em massa. */
+export interface SocialContactPortfolioMoveDto {
+  /** `false` = sobrou contato; repita o mesmo pedido para continuar. */
+  complete: boolean;
+  /** Quantos contatos mudaram nesta chamada. */
+  moved: number;
+}
 
 /** Caixa do inbox: só documenta os valores, o fio é texto. */
 export type SocialConversationBox = "inbox" | "archived";
@@ -49241,6 +49469,9 @@ export interface SocialPublicLiveItemDto {
   price: string | null;
 }
 
+/** Como a fila é distribuída. */
+export type SocialQueueDistributionKind = "manual";
+
 /** Corpo da resposta em particular. */
 export interface SocialReplyPrivateBody {
   /** O texto da resposta. Ausente ou vazio = só abre a conversa individual. */
@@ -49296,6 +49527,73 @@ export interface SocialSendRoutesDto {
 
 /** Modo de atendimento de uma conexão: só documenta os valores, o fio é texto. */
 export type SocialServiceMode = "simple" | "attendance";
+
+/** Por que o atendimento fechou. */
+export type SocialServiceSessionCloseReason = "manual" | "idle" | "window_end";
+
+/** Um atendimento, com o protocolo dele. */
+export interface SocialServiceSessionDto {
+  /** Quem atende, ou atendeu por último. `null` = ninguém. */
+  assignee_member_id: string | null;
+  close_reason: SocialServiceSessionCloseReason | null;
+  /** Quando fechou (RFC3339). `null` = ainda aberto. */
+  closed_at: string | null;
+  /** O contato. */
+  contact_id: string;
+  /** A conversa. */
+  conversation_id: string;
+  /** Id. */
+  id: string;
+  /** `customer_message` ou `continued`. */
+  open_reason: SocialServiceSessionOpenReason;
+  /** Quando abriu (RFC3339). */
+  opened_at: string;
+  /** A organização do atendimento. */
+  organization_id: string | null;
+  /** O número que o cliente recebe. */
+  protocol: string;
+  /** A pessoa para quem a regra encaminhou. `null` = nenhuma. */
+  routed_member_id: string | null;
+  /** `legacy`, `queue`, `member`, `orphan` ou `hold`. */
+  routing: SocialServiceSessionRouting;
+}
+
+/** Por que o atendimento abriu. */
+export type SocialServiceSessionOpenReason = "customer_message" | "continued";
+
+/** Para onde o atendimento foi ao abrir. */
+export type SocialServiceSessionRouting = "legacy" | "queue" | "member" | "orphan" | "hold";
+
+/** Lista de atendimentos. */
+export interface SocialServiceSessionsDto {
+  /** Os atendimentos, do mais novo. */
+  items: SocialServiceSessionDto[];
+}
+
+/** Corpo de gravar uma regra de atendimento. Substitui a regra inteira. */
+export interface SocialSetAssignmentPolicyBody {
+  fallback?: SocialAssignmentFallbackKind | null;
+  /**
+   * Minutos de espera, de 1 a 1440. Obrigatório com `wait_then_queue` e
+   * recusado com `queue`.
+   */
+  fallback_wait_minutes?: number | null;
+  /**
+   * `per_session` (cada atendimento na fila), `window` (o último atendente
+   * continua dentro da janela) ou `portfolio` (responsável fixo).
+   */
+  mode: SocialAssignmentModeKind;
+  /**
+   * `true` = a janela vai até o fim do dia, no lugar das horas. Só com
+   * `mode` `window`. Ausente = `false`.
+   */
+  window_end_of_day?: boolean | null;
+  /**
+   * Horas da janela, de 1 a 720. Só com `mode` `window` e sem
+   * `window_end_of_day`. Ausente no modo `window` = 24.
+   */
+  window_hours?: number | null;
+}
 
 /** Corpo de escolher a peça em destaque. */
 export interface SocialSetCurrentLiveItemBody {
@@ -49377,6 +49675,26 @@ export interface SocialTemplatesPageDto {
   items: SocialTemplateDto[];
   /** Token da próxima página; vazio no fim. */
   next_page_token: string;
+}
+
+/** Corpo de trocar o responsável pelo contato de uma conversa. */
+export interface SocialTransferContactOwnerBody {
+  /**
+   * O membro que passa a responder pelo contato. Tem de estar ativo na
+   * organização da sessão.
+   */
+  member_id: string;
+}
+
+/** Corpo de passar a carteira inteira de um membro. */
+export interface SocialTransferContactPortfolioBody {
+  /** De quem é a carteira. */
+  from_member_id: string;
+  /**
+   * Quem recebe. Tem de estar ativo na organização da sessão e ser outra
+   * pessoa. Ausente = sem sucessor: os contatos ficam sem responsável.
+   */
+  successor_member_id?: string | null;
 }
 
 /** Decisão diária do aquecimento: só documenta os valores, o fio é texto. */
@@ -52204,6 +52522,8 @@ export interface SubmitCountBody {
 
 /** Corpo de `POST /v1/pay/acquiring/holder-account`. */
 export interface SubmitHolderAccountBody {
+  /** Versão dos termos do provedor que o representante aceitou. Sem ela o cadastro é recusado (422). */
+  accepted_terms_version?: string | null;
   /** Ticket médio em reais, decimal em texto. */
   average_ticket: string;
   /** CNPJ, só dígitos. */

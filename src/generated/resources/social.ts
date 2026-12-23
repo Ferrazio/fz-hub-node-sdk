@@ -1171,6 +1171,15 @@ export interface SocialCancelPostQuery {
   connection_id?: string;
 }
 
+/** Query of `GET /v1/social/service-sessions`. */
+export interface SocialFindServiceSessionsByProtocolQuery {
+  /**
+   * O protocolo, como o cliente dita: espaço, ponto, hífen e barra são
+   * ignorados.
+   */
+  protocol: string;
+}
+
 /** Query of `GET /v1/social/connections/{id}`. */
 export interface SocialGetConnectionQuery {
   /**
@@ -1235,6 +1244,20 @@ export interface SocialListConnectionsQuery {
   page_token?: string;
 }
 
+/** Query of `GET /v1/social/contact-owners`. */
+export interface SocialListContactOwnersQuery {
+  /** Só os contatos deste membro. */
+  owner_member_id?: string;
+  /** `true` = só os contatos sem responsável. Ausente = `false`. */
+  orphaned_only?: boolean;
+  /** Só os contatos sem responsável que eram deste membro. */
+  orphaned_from_member_id?: string;
+  /** Tamanho da página. Aparado pelo serviço (default 50, teto 200). */
+  page_size?: number;
+  /** Cursor **opaco** da página seguinte. O cliente devolve o que recebeu. */
+  page_token?: string;
+}
+
 /** Query of `GET /v1/social/conversations`. */
 export interface SocialListConversationsQuery {
   /** Só desta conexão. */
@@ -1278,6 +1301,15 @@ export interface SocialListConversationsQuery {
   page_size?: number;
   /** Cursor **opaco** da página seguinte. O cliente devolve o que recebeu. */
   page_token?: string;
+}
+
+/** Query of `GET /v1/social/conversations/{id}/service-sessions`. */
+export interface SocialListConversationServiceSessionsQuery {
+  /**
+   * Quantos atendimentos, do mais novo. Aparado pelo serviço (default 20,
+   * teto 100).
+   */
+  limit?: number;
 }
 
 /** Query of `GET /v1/social/interactions`. */
@@ -1397,6 +1429,22 @@ export class SocialResource extends Resource {
    */
   addNote(id: string, body: S.AddNoteBody, options?: RequestOptions): Promise<S.NoteDto> {
     return this._http.request({ method: 'POST', path: `/v1/social/conversations/${seg(id)}/notes`, body, options });
+  }
+
+  /**
+   * Dá a um membro os contatos sem responsável.
+   *
+   * Todos os da organização, ou só os que eram de um membro. Com `complete`
+   * falso, ou se o pedido estourar o tempo, repita o mesmo pedido.
+   *
+   * `POST /v1/social/contact-owners/adopt`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  adoptOrphanedContacts(body: S.SocialAdoptOrphanedContactsBody, options?: RequestOptions): Promise<S.SocialContactPortfolioMoveDto> {
+    return this._http.request({ method: 'POST', path: `/v1/social/contact-owners/adopt`, body, options });
   }
 
   /**
@@ -1623,6 +1671,22 @@ export class SocialResource extends Resource {
   }
 
   /**
+   * Apaga a regra de atendimento de um canal ou de uma unidade.
+   *
+   * O canal ou a unidade volta a seguir a regra da organização.
+   *
+   * `DELETE /v1/social/assignment-policies/{scope_kind}/{scope_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param scopeKind `connection` (canal) ou `unit` (unidade)
+   * @param scopeId Id do canal ou da unidade
+   * @param options Per-call overrides.
+   */
+  deleteAssignmentPolicy(scopeKind: string, scopeId: string, options?: RequestOptions): Promise<S.SocialAssignmentPolicyDeletedDto> {
+    return this._http.request({ method: 'DELETE', path: `/v1/social/assignment-policies/${seg(scopeKind)}/${seg(scopeId)}`, options });
+  }
+
+  /**
    * Apaga o cadastro de uma conexão que nunca operou.
    *
    * ⚠️ Serve para o cadastro errado (nome trocado, provider errado, teste que
@@ -1686,6 +1750,21 @@ export class SocialResource extends Resource {
    */
   deleteNote(id: string, options?: RequestOptions): Promise<S.NoteDto> {
     return this._http.request({ method: 'DELETE', path: `/v1/social/notes/${seg(id)}`, options });
+  }
+
+  /**
+   * Apaga a regra de atendimento da organização.
+   *
+   * Canal ou unidade com regra própria segue com a dele; o resto volta à
+   * atribuição manual.
+   *
+   * `DELETE /v1/social/assignment-policies/organization`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param options Per-call overrides.
+   */
+  deleteOrganizationAssignmentPolicy(options?: RequestOptions): Promise<S.SocialAssignmentPolicyDeletedDto> {
+    return this._http.request({ method: 'DELETE', path: `/v1/social/assignment-policies/organization`, options });
   }
 
   /**
@@ -1761,6 +1840,21 @@ export class SocialResource extends Resource {
   }
 
   /**
+   * Procura um atendimento pelo protocolo.
+   *
+   * Só na organização da sessão. Protocolo que não existe devolve a lista vazia.
+   *
+   * `GET /v1/social/service-sessions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  findServiceSessionsByProtocol(query: SocialFindServiceSessionsByProtocolQuery, options?: RequestOptions): Promise<S.SocialServiceSessionsDto> {
+    return this._http.request({ method: 'GET', path: `/v1/social/service-sessions`, query, options });
+  }
+
+  /**
    * Termina o "Entrar com Facebook" com o bilhete da volta.
    *
    * A volta da Meta (sem sessão) não troca o código: ela o guarda e manda a
@@ -1832,6 +1926,22 @@ export class SocialResource extends Resource {
    */
   getConnectionInstagramLogin(id: string, loginId: string, query?: SocialGetConnectionInstagramLoginQuery, options?: RequestOptions): Promise<S.InstagramLoginDto> {
     return this._http.request({ method: 'GET', path: `/v1/social/connections/${seg(id)}/instagram-login/${seg(loginId)}`, query, options });
+  }
+
+  /**
+   * O responsável pelo contato de uma conversa.
+   *
+   * Traz também as trocas de responsável. Contato que nunca teve responsável
+   * sai com `owner_member_id` e `updated_at` nulos.
+   *
+   * `GET /v1/social/conversations/{id}/contact-owner`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id da conversa
+   * @param options Per-call overrides.
+   */
+  getContactOwner(id: string, options?: RequestOptions): Promise<S.SocialContactOwnerDetailDto> {
+    return this._http.request({ method: 'GET', path: `/v1/social/conversations/${seg(id)}/contact-owner`, options });
   }
 
   /**
@@ -2104,6 +2214,21 @@ export class SocialResource extends Resource {
   }
 
   /**
+   * As regras de atendimento da organização.
+   *
+   * A regra diz quem recebe a conversa do cliente que volta. Vale a mais
+   * específica: a do canal ou da unidade no lugar da regra da organização.
+   *
+   * `GET /v1/social/assignment-policies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param options Per-call overrides.
+   */
+  listAssignmentPolicies(options?: RequestOptions): Promise<S.SocialAssignmentPoliciesDto> {
+    return this._http.request({ method: 'GET', path: `/v1/social/assignment-policies`, options });
+  }
+
+  /**
    * O histórico de status da conexão.
    *
    * É o que responde "por que este número parou" meses depois, quando o log já
@@ -2183,6 +2308,34 @@ export class SocialResource extends Resource {
   }
 
   /**
+   * A carteira de contatos da organização.
+   *
+   * Filtra por responsável ou pelos contatos sem responsável. Contato que nunca
+   * teve responsável não aparece.
+   *
+   * O nome, o endereço e a conversa mais recente do contato só vêm para quem
+   * também tem `social.conversation.read`; sem ela, os três são `null`.
+   *
+   * `GET /v1/social/contact-owners`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  listContactOwners(query?: SocialListContactOwnersQuery, options?: RequestOptions): Promise<S.SocialContactOwnersPageDto> {
+    return this._http.request({ method: 'GET', path: `/v1/social/contact-owners`, query, options });
+  }
+
+  /**
+   * Iterates every item of `listContactOwners`, following `next_page_token` page after page.
+   *
+   * `GET /v1/social/contact-owners`
+   */
+  listContactOwnersAll(query?: SocialListContactOwnersQuery, options?: RequestOptions): Paginator<NonNullable<S.SocialContactOwnersPageDto["items"]>[number], S.SocialContactOwnersPageDto> {
+    return new Paginator((page_token) => this.listContactOwners({ ...query, page_token } as SocialListContactOwnersQuery, options), "items", query?.page_token ?? undefined);
+  }
+
+  /**
    * O inbox.
    *
    * Conversas do escopo, a que se mexeu por último primeiro, filtráveis por
@@ -2207,6 +2360,22 @@ export class SocialResource extends Resource {
    */
   listConversationsAll(query?: SocialListConversationsQuery, options?: RequestOptions): Paginator<NonNullable<S.ConversationsPageDto["items"]>[number], S.ConversationsPageDto> {
     return new Paginator((page_token) => this.listConversations({ ...query, page_token } as SocialListConversationsQuery, options), "items", query?.page_token ?? undefined);
+  }
+
+  /**
+   * Os atendimentos de uma conversa, com o protocolo de cada um.
+   *
+   * Do mais novo para o mais velho; o que tem `closed_at` nulo está aberto.
+   *
+   * `GET /v1/social/conversations/{id}/service-sessions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id da conversa
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  listConversationServiceSessions(id: string, query?: SocialListConversationServiceSessionsQuery, options?: RequestOptions): Promise<S.SocialServiceSessionsDto> {
+    return this._http.request({ method: 'GET', path: `/v1/social/conversations/${seg(id)}/service-sessions`, query, options });
   }
 
   /**
@@ -2951,6 +3120,23 @@ export class SocialResource extends Resource {
   }
 
   /**
+   * Grava a regra de atendimento de um canal ou de uma unidade.
+   *
+   * Cria ou troca a regra, que vale no lugar da regra da organização.
+   *
+   * `PUT /v1/social/assignment-policies/{scope_kind}/{scope_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param scopeKind `connection` (canal) ou `unit` (unidade)
+   * @param scopeId Id do canal ou da unidade
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  setAssignmentPolicy(scopeKind: string, scopeId: string, body: S.SocialSetAssignmentPolicyBody, options?: RequestOptions): Promise<S.SocialAssignmentPolicyDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/social/assignment-policies/${seg(scopeKind)}/${seg(scopeId)}`, body, options });
+  }
+
+  /**
    * Grava o teto do cliente e liga ou desliga a escala automática.
    *
    * ⚠️ Permissão própria (`social.connection.configure`), separada de pausar:
@@ -3052,6 +3238,21 @@ export class SocialResource extends Resource {
    */
   setCurrentLiveItem(id: string, body: S.SocialSetCurrentLiveItemBody, options?: RequestOptions): Promise<S.SocialLiveSessionDetailDto> {
     return this._http.request({ method: 'PUT', path: `/v1/social/live-sessions/${seg(id)}/current`, body, options });
+  }
+
+  /**
+   * Grava a regra de atendimento da organização inteira.
+   *
+   * Cria ou troca a regra. Vale para todo canal e unidade sem regra própria.
+   *
+   * `PUT /v1/social/assignment-policies/organization`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  setOrganizationAssignmentPolicy(body: S.SocialSetAssignmentPolicyBody, options?: RequestOptions): Promise<S.SocialAssignmentPolicyDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/social/assignment-policies/organization`, body, options });
   }
 
   /**
@@ -3236,6 +3437,39 @@ export class SocialResource extends Resource {
    */
   suppressRecipient(body: S.SuppressRecipientBody, options?: RequestOptions): Promise<S.SuppressionDto> {
     return this._http.request({ method: 'POST', path: `/v1/social/suppressions`, body, options });
+  }
+
+  /**
+   * Troca o responsável pelo contato de uma conversa.
+   *
+   * Muda só este contato, e a troca fica no histórico dele.
+   *
+   * `PUT /v1/social/conversations/{id}/contact-owner`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id da conversa
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  transferContactOwner(id: string, body: S.SocialTransferContactOwnerBody, options?: RequestOptions): Promise<S.SocialContactOwnerDetailDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/social/conversations/${seg(id)}/contact-owner`, body, options });
+  }
+
+  /**
+   * Passa a carteira inteira de um membro a outro.
+   *
+   * Sem sucessor, os contatos ficam sem responsável e a conversa nova deles vai
+   * para a fila. Com `complete` falso, ou se o pedido estourar o tempo, repita o
+   * mesmo pedido: ele continua de onde parou.
+   *
+   * `POST /v1/social/contact-owners/transfer`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  transferContactPortfolio(body: S.SocialTransferContactPortfolioBody, options?: RequestOptions): Promise<S.SocialContactPortfolioMoveDto> {
+    return this._http.request({ method: 'POST', path: `/v1/social/contact-owners/transfer`, body, options });
   }
 
   /**

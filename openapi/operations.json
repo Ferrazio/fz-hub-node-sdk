@@ -2462,6 +2462,22 @@
   }
  },
  {
+  "method": "GET",
+  "path": "/v1/auth/oauth/connections/mine",
+  "namespace": [
+   "auth"
+  ],
+  "name": "listMyConnections",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
   "method": "POST",
   "path": "/v1/auth/login",
   "namespace": [
@@ -2724,6 +2740,22 @@
    "auth"
   ],
   "name": "revokeConnection",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/auth/oauth/connections/mine/{id}",
+  "namespace": [
+   "auth"
+  ],
+  "name": "revokeMyConnection",
   "paginated": false,
   "locality": {
    "locality": "remote_only",
@@ -21774,23 +21806,6 @@
   }
  },
  {
-  "method": "POST",
-  "path": "/v1/integrations/ai/consents",
-  "namespace": [
-   "integrations",
-   "ai"
-  ],
-  "name": "consentAiProvider",
-  "paginated": false,
-  "locality": {
-   "locality": "remote_only",
-   "offline_write": "reject",
-   "sync": "none",
-   "conflict": "none",
-   "owner": "hub"
-  }
- },
- {
   "method": "GET",
   "path": "/v1/integrations/ai/chain",
   "namespace": [
@@ -21900,23 +21915,6 @@
    "ai"
   ],
   "name": "revokeAi",
-  "paginated": false,
-  "locality": {
-   "locality": "remote_only",
-   "offline_write": "reject",
-   "sync": "none",
-   "conflict": "none",
-   "owner": "hub"
-  }
- },
- {
-  "method": "DELETE",
-  "path": "/v1/integrations/ai/consents/{provider_id}",
-  "namespace": [
-   "integrations",
-   "ai"
-  ],
-  "name": "revokeAiProviderConsent",
   "paginated": false,
   "locality": {
    "locality": "remote_only",
@@ -25845,6 +25843,118 @@
    "offline_write": "queue",
    "sync": "none",
    "conflict": "hub_wins",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/mcp/plans/{id}/execute",
+  "namespace": [
+   "mcp"
+  ],
+  "name": "executePlan",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/mcp/plans/{id}",
+  "namespace": [
+   "mcp"
+  ],
+  "name": "getPlan",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/mcp",
+  "namespace": [
+   "mcp"
+  ],
+  "name": "handle",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/mcp/plans/{id}/opened",
+  "namespace": [
+   "mcp"
+  ],
+  "name": "openPlan",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/mcp/plans/{id}/refuse",
+  "namespace": [
+   "mcp"
+  ],
+  "name": "refusePlan",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/.well-known/oauth-protected-resource/mcp",
+  "namespace": [
+   "mcp"
+  ],
+  "name": "resourceMetadata",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/.well-known/oauth-protected-resource",
+  "namespace": [
+   "mcp"
+  ],
+  "name": "rootResourceMetadata",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
    "owner": "hub"
   }
  },
@@ -35743,6 +35853,22 @@
   }
  },
  {
+  "method": "POST",
+  "path": "/v1/social/contact-owners/adopt",
+  "namespace": [
+   "social"
+  ],
+  "name": "adoptOrphanedContacts",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
   "method": "PUT",
   "path": "/v1/social/conversations/{id}/archive",
   "namespace": [
@@ -35936,6 +36062,22 @@
  },
  {
   "method": "DELETE",
+  "path": "/v1/social/assignment-policies/{scope_kind}/{scope_id}",
+  "namespace": [
+   "social"
+  ],
+  "name": "deleteAssignmentPolicy",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "DELETE",
   "path": "/v1/social/connections/{id}",
   "namespace": [
    "social"
@@ -35993,6 +36135,22 @@
   "locality": {
    "locality": "remote_only",
    "offline_write": "queue",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/social/assignment-policies/organization",
+  "namespace": [
+   "social"
+  ],
+  "name": "deleteOrganizationAssignmentPolicy",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
    "sync": "none",
    "conflict": "none",
    "owner": "hub"
@@ -36063,6 +36221,22 @@
   }
  },
  {
+  "method": "GET",
+  "path": "/v1/social/service-sessions",
+  "namespace": [
+   "social"
+  ],
+  "name": "findServiceSessionsByProtocol",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
   "method": "POST",
   "path": "/v1/social/meta-logins/{id}/finish",
   "namespace": [
@@ -36117,6 +36291,22 @@
    "social"
   ],
   "name": "getConnectionInstagramLogin",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/social/conversations/{id}/contact-owner",
+  "namespace": [
+   "social"
+  ],
+  "name": "getContactOwner",
   "paginated": false,
   "locality": {
    "locality": "remote_only",
@@ -36384,6 +36574,22 @@
  },
  {
   "method": "GET",
+  "path": "/v1/social/assignment-policies",
+  "namespace": [
+   "social"
+  ],
+  "name": "listAssignmentPolicies",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
   "path": "/v1/social/connections/{id}/events",
   "namespace": [
    "social"
@@ -36432,12 +36638,44 @@
  },
  {
   "method": "GET",
+  "path": "/v1/social/contact-owners",
+  "namespace": [
+   "social"
+  ],
+  "name": "listContactOwners",
+  "paginated": true,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
   "path": "/v1/social/conversations",
   "namespace": [
    "social"
   ],
   "name": "listConversations",
   "paginated": true,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/social/conversations/{id}/service-sessions",
+  "namespace": [
+   "social"
+  ],
+  "name": "listConversationServiceSessions",
+  "paginated": false,
   "locality": {
    "locality": "remote_only",
    "offline_write": "read_only",
@@ -37088,6 +37326,22 @@
  },
  {
   "method": "PUT",
+  "path": "/v1/social/assignment-policies/{scope_kind}/{scope_id}",
+  "namespace": [
+   "social"
+  ],
+  "name": "setAssignmentPolicy",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "PUT",
   "path": "/v1/social/connections/{id}/caps",
   "namespace": [
    "social"
@@ -37173,6 +37427,22 @@
    "social"
   ],
   "name": "setCurrentLiveItem",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/social/assignment-policies/organization",
+  "namespace": [
+   "social"
+  ],
+  "name": "setOrganizationAssignmentPolicy",
   "paginated": false,
   "locality": {
    "locality": "remote_only",
@@ -37337,6 +37607,38 @@
   "locality": {
    "locality": "remote_only",
    "offline_write": "queue",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/social/conversations/{id}/contact-owner",
+  "namespace": [
+   "social"
+  ],
+  "name": "transferContactOwner",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/social/contact-owners/transfer",
+  "namespace": [
+   "social"
+  ],
+  "name": "transferContactPortfolio",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
    "sync": "none",
    "conflict": "none",
    "owner": "hub"

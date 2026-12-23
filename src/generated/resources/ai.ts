@@ -984,7 +984,7 @@ export class AiChatResource extends Resource {
   /**
    * Os modelos do modo, com preço, para o seletor.
    *
-   * O modelo externo sem o aceite do provedor pela organização sai com
+   * O modelo externo sem o aceite único da organização sai com
    * `external_accepted_at: null`, e a cadeia não o usa.
    *
    * `GET /v1/ai/chat/models`
@@ -1485,7 +1485,8 @@ export class AiGuideResource extends Resource {
    * O histórico (keyset).
    *
    * Da mais recente para a mais antiga, por cursor (`page_token`). Conversa de
-   * outro membro, ou que não é do assistente, responde `404`.
+   * outro membro, ou que não é do assistente, responde `404`. Cada pergunta traz
+   * os `files` dela; o nome só vai a quem ainda abre o arquivo.
    *
    * `GET /v1/ai/guide/conversations/{id}/messages`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -1601,7 +1602,9 @@ export class AiGuideResource extends Resource {
    * e recebe a resposta aos pedaços, em SSE, com as fontes citadas.
    *
    * A recusa antes do modelo é JSON (`412`) e o fluxo nem abre. Repetir a
-   * mesma `request_key` não cobra de novo.
+   * mesma `request_key` devolve a resposta que já existe, sem cobrar de novo e
+   * mesmo que o arquivo dela tenha sido apagado. Quando há arquivo, neste envio
+   * ou no que ela respondeu, outro texto ou outros arquivos é `409`.
    *
    * `POST /v1/ai/guide/conversations/{id}/messages`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
