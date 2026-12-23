@@ -77,9 +77,7 @@ export class AiAgentsResource extends Resource {
   /**
    * Liga o agente.
    *
-   * Ligar põe um programa para falar com cliente em nome da empresa, então a
-   * rota está no step-up MFA da borda, como as de dinheiro: sessão de login
-   * sem o segundo fator recebe `428` antes de chegar ao serviço. A chave de
+   * A chave de
    * API é isenta, como nas rotas de dinheiro: ela chega com o MFA dado como
    * cumprido e liga o agente quando a ação está no escopo dela. A
    * recusa da chave com `403` vale só para credencial e privilégio, e ligar o agente não é nenhum dos dois. O serviço exige ao menos uma
@@ -98,7 +96,7 @@ export class AiAgentsResource extends Resource {
   /**
    * Sobe um arquivo para a base.
    *
-   * O arquivo chega em base64 dentro do JSON e é decodificado AQUI, na borda:
+   * O arquivo chega em base64 dentro do JSON e é decodificado na chegada:
    * base64 torto ou arquivo acima de 10 MiB é `422` sem tocar o serviço. O
    * serviço guarda o original no Files e converte o arquivo em Markdown na hora
    * (texto, Markdown, PDF com texto, DOCX, PPTX), pela extensão do `name`; PDF
@@ -892,8 +890,7 @@ export class AiChatResource extends Resource {
   /**
    * Apaga a conversa de vez.
    *
-   * Some com as mensagens e os anexos (
-   * apagar); o consumo do mês continua contado.
+   * Some com as mensagens e os anexos; o consumo do mês continua contado.
    *
    * `DELETE /v1/ai/chat/conversations/{id}`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -1330,8 +1327,7 @@ export class AiGuideResource extends Resource {
   /**
    * O plano de alterações proposto pela FIA.
    *
-   * Só quem conversou enxerga. Título, nível, exigência e dados de cada passo
-   * são montados pela borda a partir do pedido que vai sair.
+   * Só quem conversou enxerga.
    *
    * `GET /v1/ai/guide/plans/{id}`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).

@@ -105,7 +105,7 @@ export class SessionsResource extends Resource {
    * Changes the active organization of the caller's session, re-resolving the
    * user's `member_id` in the target organization. Without this route the
    * organization was pinned at login and the sidebar selector was decorative:
-   * the user could see one organization on screen while the backend still
+   * the user could see one organization on screen while the API still
    * authorized, wrote and filtered as a member of another.
    *
    * The switch preserves the session's remaining TTL - repeating it is not a way

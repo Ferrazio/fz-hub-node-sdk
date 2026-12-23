@@ -657,15 +657,10 @@ export class AuthResource extends Resource {
    * Public route; requests a password-reset email.
    *
    * Triggers a reset-link email to the supplied address. **Always returns `200 OK`**
-   * regardless of whether the email exists in the system.
-   *
-   * # Anti-enumeration invariant
-   *
-   * Backend errors (e.g. `auth` unavailable) are also swallowed for the same reason -
-   * a `503` response would reveal that the email was known and the backend was contacted.
+   * regardless of whether the email exists in the system. `auth` unavailable) are also swallowed for the same reason -
+   * a `503` response would reveal that the email was known and the API was contacted.
    *
    * Respostas:
-   * - `200 OK` - `{}` (sempre, incluindo emails desconhecidos e erros de backend)
    * - `400` - body inválido / campos ausentes
    *
    * `POST /v1/auth/password-reset/request` (public route, sent without credentials)

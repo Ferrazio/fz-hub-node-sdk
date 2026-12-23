@@ -914,7 +914,7 @@ export class SignPublicResource extends Resource {
    * Aberta, e sempre `204`: marca que não existe, torta, repetida ou de
    * envelope fechado não se distingue do acerto, e falha do serviço também
    * não (a abertura é indício, e perder uma não muda nada além de um reenvio
-   * automático a mais). Marca fora do formato nem sai da borda.
+   * automático a mais).
    *
    * `POST /v1/sign/public/mail/opened` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -950,8 +950,7 @@ export class SignPublicResource extends Resource {
    * Manda o código de confirmação ao e-mail do signatário.
    *
    * O código de 6 dígitos vai ao e-mail **cadastrado no envelope**: a chamada
-   * não aceita endereço. Um a cada 60 segundos e dez por dia, no serviço; a
-   * borda soma um teto por origem, porque cada pedido faz sair um e-mail.
+   * não aceita endereço.
    *
    * `POST /v1/sign/public/invite/code` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).

@@ -4989,10 +4989,7 @@ export class HrSettingsResource extends Resource {
   /**
    * Os tipos de documento.
    *
-   * Inclui os inativos (`active = false`). Lê quem lê ou gere documento, quem
-   * lê ou gere as configurações do RH e o portal: o `hr` confere o
-   * conjunto, e a rota fica em `scripts/route-permission-waivers.txt` porque a
-   * tabela do gateway só aceita uma ação.
+   * Inclui os inativos (`active = false`).
    *
    * `GET /v1/hr/document-types`
    * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -5006,10 +5003,7 @@ export class HrSettingsResource extends Resource {
   /**
    * Os motivos de movimentação.
    *
-   * Com `kind`, só os daquele tipo de movimentação. Lê quem lê ou lança
-   * movimentação e quem lê ou gere as configurações do RH: o `hr` confere o
-   * conjunto, e a rota fica em `scripts/route-permission-waivers.txt` porque a
-   * tabela do gateway só aceita uma ação.
+   * Com `kind`, só os daquele tipo de movimentação.
    *
    * `GET /v1/hr/movement-reasons`
    * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).

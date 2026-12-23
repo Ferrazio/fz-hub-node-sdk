@@ -42,15 +42,11 @@ export class IamApiKeysResource extends Resource {
   /**
    * Troca uma API key por um token de sessão temporário.
    *
-   * O token que sai daqui é uma sessão opaca comum, com uma diferença que o
-   * gateway carrega adiante: ele lembra de qual chave veio, e por isso continua
-   * valendo só o escopo dela, cai no envelope de rate limit de integração e
-   * aparece na trilha como `API_KEY`. Uma chave nunca ganha permissão trocando
+   * Uma chave nunca ganha permissão trocando
    * por token.
    *
    * # Errors
-   * - `404` - chave inválida/expirada/revogada. Opaco de propósito: a mesma
-   *  resposta de rota inexistente, para a rota não virar sonda de chave válida.
+   * - `404` - chave inválida/expirada/revogada.
    * - `429` - a janela de 24h ainda não virou (`Retry-After` traz o prazo).
    * - `503` - `iam` fora do ar.
    *
@@ -71,11 +67,7 @@ export class IamApiKeysResource extends Resource {
    * na resposta da criação e nunca mais é recuperável.
    *
    * É assim de propósito: chave que pode ser relida depois é chave que vaza duas
-   * vezes. Perdeu, cria outra e revoga a antiga.
-   *
-   * O envelope traz também os tetos que valem para o usuário (`max_active` e
-   * `max_creations_per_hour`): a regra da casa, ou a exceção que o suporte
-   * concedeu pela CLI `iam_api_key_limit`. A tela mostra "x/N"
+   * vezes. Perdeu, cria outra e revoga a antiga. A tela mostra "x/N"
    * com eles; não existe rota para o próprio usuário mudar esses números.
    *
    * Pedido feito com chave de API vê só as chaves da organização em que ele
@@ -134,7 +126,7 @@ export class IamAppDevicesResource extends Resource {
   /**
    * Emite o grant do cache offline do aparelho.
    *
-   * A borda junta as ações efetivas do membro e os módulos contratados que a
+   * A API junta as ações efetivas do membro e os módulos contratados que a
    * sessão alcança; o IAM decide as coleções por eles.
    *
    * `POST /v1/iam/cache-grants`
@@ -703,7 +695,7 @@ export interface IamCadastroGetSettingsQuery {
 export interface IamCadastroListDuplicatesQuery {
   /** Cursor opaco da página anterior (next_page_token) */
   page_token?: string;
-  /** Grupos por página (0 = default do backend) */
+  /** Grupos por página (0 = padrão da API) */
   page_size?: number;
 }
 
@@ -713,7 +705,7 @@ export interface IamCadastroListPersonsQuery {
   person_type?: string;
   /** Cursor opaco da página anterior (next_page_token) */
   page_token?: string;
-  /** Tamanho da página (0 = default do backend) */
+  /** Tamanho da página (0 = padrão da API) */
   page_size?: number;
   /** Busca: nome, razão social ou fantasia contendo o texto (sem acento e sem caixa), documento contendo as letras e dígitos digitados (texto com dígito, só letras, dígitos e pontuação de documento, 3 ou mais) ou e-mail exato (texto com `@`). Vazio lista todos; 2 a 100 caracteres */
   q?: string;
@@ -734,7 +726,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Adiciona um endereço a uma pessoa.
    *
-   * Retorna `201 Created` com o `AddressRecord` criado. O backend valida que o
+   * Retorna `201 Created` com o `AddressRecord` criado. A API valida que o
    * `person_id` pertence ao tenant da sessão antes de persistir.
    *
    * `POST /v1/persons/{person_id}/addresses`
@@ -768,7 +760,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Adiciona um email a uma pessoa.
    *
-   * Retorna `201 Created` com o `EmailRecord` criado. O backend valida que o
+   * Retorna `201 Created` com o `EmailRecord` criado. A API valida que o
    * `person_id` pertence ao tenant da sessão antes de persistir.
    *
    * `POST /v1/persons/{person_id}/emails`
@@ -816,7 +808,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Adiciona um telefone a uma pessoa.
    *
-   * Retorna `201 Created` com o `PhoneRecord` criado. O backend valida que o
+   * Retorna `201 Created` com o `PhoneRecord` criado. A API valida que o
    * `person_id` pertence ao tenant da sessão antes de persistir.
    *
    * `POST /v1/persons/{person_id}/phones`
@@ -875,8 +867,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Remove (soft-delete) a pessoa.
    *
-   * Retorna `204 No Content` em caso de sucesso. Hoje o backend não confere
-   * vínculos ativos antes de remover; se deve conferir é decisão em aberto, e a spec só declara o que de fato sai.
+   * Retorna `204 No Content` em caso de sucesso.
    *
    * `DELETE /v1/persons/{person_id}`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
@@ -970,9 +961,6 @@ export class IamCadastroResource extends Resource {
    * endereços + chaves Pix. Substitui o fan-out de 5+ chamadas que o editor
    * fazia ao abrir; reusa os mesmos serializadores dos sub-recursos.
    *
-   * Retorna `200 OK` ou `404 Not Found` se a pessoa não existir (ou for de outro
-   * tenant - o backend não distingue, para evitar enumeração cross-tenant).
-   *
    * `GET /v1/persons/{person_id}/details`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
@@ -1017,10 +1005,6 @@ export class IamCadastroResource extends Resource {
 
   /**
    * Obtém uma única pessoa pelo ID.
-   *
-   * Retorna `200 OK` com o JSON da pessoa ou `404 Not Found` se não existir
-   * (ou não pertencer ao tenant da sessão - o backend não distingue os dois
-   * casos para evitar enumeração cross-tenant).
    *
    * `GET /v1/persons/{person_id}`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -1070,7 +1054,7 @@ export class IamCadastroResource extends Resource {
    * Lista todos os endereços da pessoa.
    *
    * Retorna `200 OK` com `{ "addresses": [...] }`. A listagem é isolada ao
-   * tenant da sessão - o backend rejeita `person_id` de outro tenant.
+   * tenant da sessão - a API rejeita `person_id` de outro tenant.
    *
    * `GET /v1/persons/{person_id}/addresses`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -1190,7 +1174,7 @@ export class IamCadastroResource extends Resource {
    * Lista pessoas do tenant com paginação por cursor.
    *
    * Retorna `200 OK` com `{ "persons": [...], "next_page_token": "..." }`.
-   * `next_page_token` é vazio quando não há mais páginas. O backend filtra
+   * `next_page_token` é vazio quando não há mais páginas. A API filtra
    * pelo `tenant_id` da sessão e, com organização ativa, devolve as pessoas
    * dela e as da conta inteira (sem org), nunca as de outra organização.
    *
@@ -1232,7 +1216,7 @@ export class IamCadastroResource extends Resource {
    * Lista as chaves Pix da pessoa.
    *
    * Retorna `200 OK` com `{ "pix_keys": [...] }`. A listagem é isolada ao tenant
-   * da sessão - o backend rejeita `person_id` de outro tenant.
+   * da sessão - a API rejeita `person_id` de outro tenant.
    *
    * `GET /v1/persons/{person_id}/pix-keys`
    * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -1316,7 +1300,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Remove um endereço pelo ID direto.
    *
-   * Retorna `204 No Content` em caso de sucesso. O backend valida que o endereço
+   * Retorna `204 No Content` em caso de sucesso. A API valida que o endereço
    * pertence ao tenant da sessão; IDs de outros tenants resultam em `404`.
    *
    * `DELETE /v1/addresses/{address_id}`
@@ -1348,7 +1332,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Remove um email pelo ID direto.
    *
-   * Retorna `204 No Content` em caso de sucesso. O backend valida isolamento
+   * Retorna `204 No Content` em caso de sucesso. A API valida isolamento
    * de tenant; IDs de outros tenants resultam em `404`.
    *
    * `DELETE /v1/emails/{email_id}`
@@ -1395,7 +1379,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Remove um telefone pelo ID direto.
    *
-   * Retorna `204 No Content` em caso de sucesso. O backend valida isolamento
+   * Retorna `204 No Content` em caso de sucesso. A API valida isolamento
    * de tenant; IDs de outros tenants resultam em `404`.
    *
    * `DELETE /v1/phones/{phone_id}`
@@ -1411,7 +1395,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Remove uma chave Pix pelo ID direto.
    *
-   * Retorna `204 No Content`. O backend valida isolamento de tenant; IDs de
+   * Retorna `204 No Content`. A API valida isolamento de tenant; IDs de
    * outros tenants resultam em `404`.
    *
    * `DELETE /v1/pix-keys/{pix_key_id}`
@@ -1463,7 +1447,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Substitui os dados adicionais.
    *
-   * Retorna `204 No Content` em caso de sucesso. O backend valida que a pessoa
+   * Retorna `204 No Content` em caso de sucesso. A API valida que a pessoa
    * pertence ao tenant da sessão e que o objeto cabe nos limites.
    *
    * `PUT /v1/persons/{person_id}/additional-data`
@@ -1516,7 +1500,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Define a chave como principal da pessoa.
    *
-   * Retorna `204 No Content`. O backend rebaixa a chave principal anterior (se
+   * Retorna `204 No Content`. A API rebaixa a chave principal anterior (se
    * houver) e valida que a chave pertence ao tenant da sessão.
    *
    * `PUT /v1/pix-keys/{pix_key_id}/main`
@@ -1617,7 +1601,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Atualiza o flag `is_main` de um email.
    *
-   * Retorna `204 No Content` em caso de sucesso. O backend valida que o
+   * Retorna `204 No Content` em caso de sucesso. A API valida que o
    * `email_id` pertence ao tenant da sessão.
    *
    * `PATCH /v1/emails/{email_id}`
@@ -1651,7 +1635,7 @@ export class IamCadastroResource extends Resource {
    * Atualiza o nome de exibição e o documento da pessoa.
    *
    * Retorna `204 No Content` em caso de sucesso. Documento de outra pessoa viva
-   * do mesmo escopo dá 409, como na criação. O backend valida que a pessoa
+   * do mesmo escopo dá 409, como na criação. A API valida que a pessoa
    * pertence ao tenant da sessão antes de aplicar a modificação, e que a
    * organização da sessão pode editá-la (#82): a ficha da conta só
    * pela raiz (403 `tenant_scope_root_only`), a de uma organização só por ela
@@ -1671,7 +1655,7 @@ export class IamCadastroResource extends Resource {
   /**
    * Substitui os campos de um telefone.
    *
-   * Retorna `204 No Content` em caso de sucesso. O backend valida que o
+   * Retorna `204 No Content` em caso de sucesso. A API valida que o
    * `phone_id` pertence ao tenant da sessão.
    *
    * `PATCH /v1/phones/{phone_id}`
@@ -1689,7 +1673,7 @@ export class IamCadastroResource extends Resource {
    * Upsert dos detalhes PF.
    *
    * Cria os detalhes se não existirem; substitui todos os campos se já existirem.
-   * Retorna `204 No Content` em caso de sucesso. O backend valida que o
+   * Retorna `204 No Content` em caso de sucesso. A API valida que o
    * `person_id` é do tipo `"individual"` e pertence ao tenant da sessão.
    *
    * `PUT /v1/persons/{person_id}/individual-details`
@@ -1707,7 +1691,7 @@ export class IamCadastroResource extends Resource {
    * Upsert dos detalhes PJ.
    *
    * Cria os detalhes se não existirem; substitui todos os campos se já existirem.
-   * Retorna `204 No Content` em caso de sucesso. O backend valida que o
+   * Retorna `204 No Content` em caso de sucesso. A API valida que o
    * `person_id` é do tipo `"legal"` e pertence ao tenant da sessão.
    *
    * `PUT /v1/persons/{person_id}/legal-details`
@@ -1773,7 +1757,7 @@ export class IamCashOperatorResource extends Resource {
    * Define ou troca o próprio PIN do caixa.
    *
    * Pede a senha da conta. O PIN tem 8 dígitos e nunca vai para log. Só a
-   * pessoa num login dela troca: chave de API e acesso de suporte recebem 403.
+   * pessoa num login dela troca: chave de API recebem 403.
    *
    * `PUT /v1/me/cash-operator/pin`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -2364,7 +2348,7 @@ export class IamMembersResource extends Resource {
    * Atribui um role ao membro.
    *
    * Retorna `204 No Content`. Idempotente: atribuir o mesmo role duas vezes
-   * não gera erro. O backend valida que o role pertence ao mesmo tenant.
+   * não gera erro. A API valida que o role pertence ao mesmo tenant.
    *
    * `POST /v1/members/{member_id}/roles`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2397,7 +2381,7 @@ export class IamMembersResource extends Resource {
   /**
    * Cria um membership (Person ↔ Organization).
    *
-   * Retorna `201 Created` com o `MemberSummary` criado. O backend valida que
+   * Retorna `201 Created` com o `MemberSummary` criado. A API valida que
    * `organization_id` e `person_id` pertencem ao tenant da sessão e que a ficha
    * da pessoa está no alcance da organização: a organização filha
    * só vincula a ficha dela ou a de escopo da conta; a raiz vincula qualquer uma.
@@ -2416,7 +2400,7 @@ export class IamMembersResource extends Resource {
    * Remove o vínculo de membership.
    *
    * Retorna `204 No Content`. Cascade de roles e unidades do membro é aplicado
-   * pelo backend. Isolamento de tenant garantido pelo backend.
+   * pela API. Isolamento de tenant garantido pela API.
    *
    * `DELETE /v1/members/{member_id}`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2518,7 +2502,7 @@ export class IamMembersResource extends Resource {
    * Lista membros de uma organização.
    *
    * Retorna `200 OK` com `{ "members": [...] }`. O `organization_id` é
-   * obrigatório como query param. Isolamento de tenant aplicado pelo backend.
+   * obrigatório como query param. Isolamento de tenant aplicado pela API.
    *
    * `GET /v1/members`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2567,9 +2551,7 @@ export class IamMembersResource extends Resource {
   /**
    * Lista membros enriquecidos (pessoa + papel atual).
    *
-   * Retorna `200 OK` com `{ "members": [...] }`, cada item com `person_name`,
-   * `person_email`, `status`, `role_id` e `role_name` - alimenta a tela de
-   * Membros sem N+1. O backend exige `member.read` na org (403 sem a ação).
+   * A API exige `member.read` na org (403 sem a ação).
    *
    * `GET /v1/members/detailed`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2627,7 +2609,7 @@ export class IamMembersResource extends Resource {
    *
    * Retorna `200 OK` com `{ "member_id", "status", "permissions": [...], "display_name" }`.
    * `member_id` vazio = caller não é membro ativo da org. Auto-escopado: a UI
-   * usa as ações para esconder controles; o backend revalida a cada operação.
+   * usa as ações para esconder controles; a API revalida a cada operação.
    *
    * `GET /v1/members/me`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2681,7 +2663,7 @@ export class IamMembersResource extends Resource {
    * Grava uma preferência da conta.
    *
    * Grava por cima o valor da chave para o usuário da sessão, ou cria a chave.
-   * O valor é JSON qualquer de até 16 KiB e é opaco para o backend. A conta tem
+   * O valor é JSON qualquer de até 16 KiB e é opaco para a API. A conta tem
    * no máximo 100 chaves; gravar por cima de uma chave existente sempre passa.
    *
    * `PUT /v1/me/preferences/{key}`
@@ -2770,7 +2752,7 @@ export class IamMembersResource extends Resource {
    * Troca atômica de papel.
    *
    * Retorna `204 No Content`. Remove todos os papéis do membro e atribui só o
-   * informado (transação no backend). Exige `member.update` na org do membro.
+   * informado (transação na API). Exige `member.update` na org do membro.
    *
    * `PUT /v1/members/{member_id}/role`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2787,7 +2769,7 @@ export class IamMembersResource extends Resource {
    * Atualiza o status do membro.
    *
    * Retorna `204 No Content`. Permite suspender/reativar um membro sem remover
-   * seus roles ou unidades. O backend valida isolamento de tenant.
+   * seus roles ou unidades. A API valida isolamento de tenant.
    *
    * `PATCH /v1/members/{member_id}/status`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2807,7 +2789,7 @@ export interface IamOrganizationsListQuery {
   parent_filter?: number;
   /** Pai (Snowflake) quando parent_filter=2 */
   parent_organization_id?: string;
-  /** Máximo de resultados (0 = default do backend) */
+  /** Máximo de resultados (0 = padrão da API) */
   limit?: number;
 }
 
@@ -2817,7 +2799,7 @@ export interface IamOrganizationsListAllOrganizationsQuery {
   parent_filter?: number;
   /** Pai (Snowflake) quando parent_filter=2 */
   parent_organization_id?: string;
-  /** Máximo de resultados (0 = default do backend) */
+  /** Máximo de resultados (0 = padrão da API) */
   limit?: number;
 }
 
@@ -2841,8 +2823,8 @@ export class IamOrganizationsResource extends Resource {
   /**
    * Remove uma organização.
    *
-   * Retorna `204 No Content`. O backend pode rejeitar se houver membros ou
-   * unidades ativas (`409 Conflict`). Isolamento de tenant aplicado pelo backend.
+   * Retorna `204 No Content`. A API pode rejeitar se houver membros ou
+   * unidades ativas (`409 Conflict`). Isolamento de tenant aplicado pela API.
    *
    * `DELETE /v1/organizations/{organization_id}`
    * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -2875,7 +2857,7 @@ export class IamOrganizationsResource extends Resource {
   /**
    * Lista as organizações onde o caller é membro ativo.
    *
-   * Retorna `200 OK` com `{ "organizations": [...] }`. O backend aplica o escopo
+   * Retorna `200 OK` com `{ "organizations": [...] }`. A API aplica o escopo
    * de membership (apenas orgs do `user_id` da sessão) além do isolamento de tenant.
    * Pedido de chave de API recebe só a organização da chave, aqui, no
    * `/all` e na sub-árvore.
@@ -2893,7 +2875,7 @@ export class IamOrganizationsResource extends Resource {
   /**
    * Lista TODAS as organizações do tenant.
    *
-   * Privilegiado: o backend exige a permissão RBAC `organization.list_all`. Sem
+   * Privilegiado: a API exige a permissão RBAC `organization.list_all`. Sem
    * ela responde `403 Forbidden` (via `status_to_response`). Mesmo envelope
    * `{ "organizations": [...] }` e mesmos filtros hierárquicos de `list`.
    *
@@ -2930,7 +2912,7 @@ export class IamOrganizationsResource extends Resource {
   /**
    * Atualiza uma organização.
    *
-   * Retorna `204 No Content`. O backend valida isolamento de tenant.
+   * Retorna `204 No Content`. A API valida isolamento de tenant.
    *
    * `PATCH /v1/organizations/{organization_id}`
    * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3117,7 +3099,6 @@ export class IamPublishableKeysResource extends Resource {
   /**
    * Remove uma origem.
    *
-   * A borda deixa de aceitá-la em até 30 segundos (cache da resolução).
    * Remover a que não está na lista é inofensivo.
    *
    * `DELETE /v1/iam/publishable-keys/{key_id}/origins`
@@ -3134,7 +3115,7 @@ export class IamPublishableKeysResource extends Resource {
   /**
    * Revoga a chave.
    *
-   * A borda guarda a resolução da chave por até 30 segundos; depois disso a
+   * A API guarda a resolução da chave por até 30 segundos; depois disso a
    * página que ainda a usa recebe `401`.
    *
    * `DELETE /v1/iam/publishable-keys/{key_id}`
@@ -3180,8 +3161,6 @@ export class IamRolesResource extends Resource {
    * Catálogo global de ações concedíveis.
    *
    * Retorna `200 OK` com `{ "permissions": [{ "action", "description" }] }`.
-   * O catálogo é da plataforma (tabela `permissions`, gerida por inserts diretos
-   * hoje); o acesso exige `role.read` na org informada.
    *
    * `GET /v1/permissions`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3196,7 +3175,7 @@ export class IamRolesResource extends Resource {
   /**
    * Cria um role dentro de uma organização.
    *
-   * Retorna `201 Created` com o `RoleSummary` criado. O backend valida que a
+   * Retorna `201 Created` com o `RoleSummary` criado. A API valida que a
    * `organization_id` pertence ao tenant da sessão.
    *
    * `POST /v1/roles`
@@ -3212,9 +3191,9 @@ export class IamRolesResource extends Resource {
   /**
    * Remove um role.
    *
-   * Retorna `204 No Content`. O backend pode rejeitar se o role tiver membros
+   * Retorna `204 No Content`. A API pode rejeitar se o role tiver membros
    * com ele atribuído - nesse caso retorna `409 Conflict`. Isolamento de tenant
-   * aplicado pelo backend.
+   * aplicado pela API.
    *
    * `DELETE /v1/roles/{role_id}`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3244,9 +3223,7 @@ export class IamRolesResource extends Resource {
   /**
    * Concede uma permissão ao role.
    *
-   * Retorna `201 Created` com o `RolePermissionSummary` criado. O campo
-   * `conditions` (objeto JSON) é serializado para string antes de ser enviado
-   * ao backend - o backend armazena como `conditions_json`.
+   * Retorna `201 Created` com o `RolePermissionSummary` criado.
    *
    * `POST /v1/roles/{role_id}/permissions`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3263,7 +3240,7 @@ export class IamRolesResource extends Resource {
    * Lista roles de uma organização.
    *
    * Retorna `200 OK` com `{ "roles": [...] }`. O `organization_id` é obrigatório.
-   * O backend filtra automaticamente pelo tenant da sessão.
+   * A API filtra automaticamente pelo tenant da sessão.
    *
    * `GET /v1/roles`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
@@ -3288,7 +3265,7 @@ export class IamRolesResource extends Resource {
    * Papéis enriquecidos (contagem de membros + permissões).
    *
    * Retorna `200 OK` com `{ "roles": [{...role, "member_count", "permissions": [...] }] }`.
-   * Alimenta a tela de Cargos & Permissões numa chamada. O backend exige
+   * Alimenta a tela de Cargos & Permissões numa chamada. A API exige
    * `role.read` na org (403 sem a ação).
    *
    * `GET /v1/roles/detailed`
@@ -3330,7 +3307,7 @@ export class IamRolesResource extends Resource {
    * Revoga uma permissão.
    *
    * O `action` na URL identifica a permissão dentro do role (não um ID numérico).
-   * Retorna `204 No Content`. O backend valida isolamento de tenant.
+   * Retorna `204 No Content`. A API valida isolamento de tenant.
    *
    * `DELETE /v1/roles/{role_id}/permissions/{action}`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3346,7 +3323,7 @@ export class IamRolesResource extends Resource {
   /**
    * Atualiza nome e/ou descrição de um role.
    *
-   * Retorna `204 No Content`. O backend valida isolamento de tenant.
+   * Retorna `204 No Content`. A API valida isolamento de tenant.
    *
    * `PATCH /v1/roles/{role_id}`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3527,7 +3504,7 @@ export class IamTeamsResource extends Resource {
 export interface IamUnitsListQuery {
   /** ID Snowflake da organização (obrigatório) */
   organization_id: string;
-  /** Máximo de resultados (0 = default do backend) */
+  /** Máximo de resultados (0 = padrão da API) */
   limit?: number;
 }
 
@@ -3551,7 +3528,7 @@ export class IamUnitsResource extends Resource {
   /**
    * Remove uma unidade.
    *
-   * Retorna `204 No Content`. O backend pode rejeitar se houver membros
+   * Retorna `204 No Content`. A API pode rejeitar se houver membros
    * associados à unidade (`409 Conflict`). Isolamento de tenant aplicado.
    *
    * `DELETE /v1/organization-units/{unit_id}`
@@ -3589,7 +3566,7 @@ export class IamUnitsResource extends Resource {
    * catálogo de ações não tem `organization.read`.
    *
    * Retorna `200 OK` com `{ "units": [...] }`. O `organization_id` é obrigatório
-   * como query param. O backend valida isolamento de tenant.
+   * como query param. A API valida isolamento de tenant.
    *
    * `GET /v1/organization-units`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -3624,7 +3601,7 @@ export class IamUnitsResource extends Resource {
   /**
    * Atualiza nome/descrição da unidade.
    *
-   * Retorna `204 No Content`. O backend valida isolamento de tenant.
+   * Retorna `204 No Content`. A API valida isolamento de tenant.
    *
    * `PATCH /v1/organization-units/{unit_id}`
    * Locality: `remote_first`, offline write `queue`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).

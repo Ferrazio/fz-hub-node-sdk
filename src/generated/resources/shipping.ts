@@ -17,10 +17,7 @@ export class ShippingCarriersResource extends Resource {
    *
    * ⚠️ **Repetível**: repetir a mesma conclusão depois de uma
    * resposta perdida devolve a conexão que ela criou (200), sem nova troca na
-   * transportadora. O prazo deste salto é o da troca do `code`
-   * (`SHIPPING_AUTHORIZE_TIMEOUT`), e não os 5s da casa: a troca leva até 10s
-   * lá dentro, e o gateway desistir antes deixava a loja conectada com erro na
-   * tela.
+   * transportadora.
    *
    * `POST /v1/shipping/carriers/{code}/authorize/complete`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -246,8 +243,7 @@ export class ShippingRateTablesResource extends Resource {
   /**
    * Substitui **todas** as faixas.
    *
-   * 🚨 `PUT` e bloco, e não `POST` faixa a faixa, de propósito: a invariante que
-   * importa é a **não sobreposição**, e ela é do conjunto. Editar uma faixa por
+   * Editar uma faixa por
    * vez deixaria o conjunto inválido entre duas chamadas, e a cotação que caísse
    * no meio responderia um preço ambíguo.
    *
@@ -270,8 +266,7 @@ export class ShippingRateTablesResource extends Resource {
    * `name` renomeia e não toca na cubagem nem no `is_active`.
    *
    * ⚠️ **As faixas não mudam por aqui**: elas se trocam em bloco, em
-   * `/bands`. A invariante que importa (não sobreposição) é do conjunto, e editar
-   * uma por vez deixaria o conjunto inválido entre duas chamadas.
+   * `/bands`.
    *
    * ⚠️ **Desativar não apaga histórico**: cotação já congelada continua valendo,
    * porque o preço está gravado nela.

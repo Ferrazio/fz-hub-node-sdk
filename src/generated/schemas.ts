@@ -29,7 +29,7 @@ export interface AccessBody {
 }
 
 /**
- * ⚠️ Este DTO carrega **credencial**. Não logue, não guarde e não devolva em
+ * Não logue, não guarde e não devolva em
  * lista: o `client_secret` dá acesso à conta conectada pelo browser de quem o
  * tiver, e é de vida curta justamente porque circula pelo front.
  */
@@ -56,7 +56,7 @@ export interface AccountSessionDto {
 
 /** Template embutido de um e-mail de acesso. */
 export interface AccountTemplateDto {
-  /** Corpo HTML (MiniJinja). */
+  /** Corpo HTML (Jinja). */
   html_template: string;
   /** Nome legível. */
   name: string;
@@ -70,7 +70,7 @@ export interface AccountTemplateDto {
    * no envio ao contador), quando o escopo tem essa chave.
    */
   sender_key: string;
-  /** Assunto (MiniJinja). */
+  /** Assunto (Jinja). */
   subject_template: string;
   /** Chave lógica (ex.: `iam_login_invite`). */
   template_key: string;
@@ -391,7 +391,7 @@ export interface AccountingWorkingCapitalDto {
   total_need: DecimalText | null;
 }
 
-/** Título a pagar (DTO). */
+/** Título a pagar. */
 export interface AccountsPayableDto {
   /**
    * Chave de acesso (44 dígitos) do documento fiscal que originou o título.
@@ -407,7 +407,7 @@ export interface AccountsPayableDto {
   /** Categoria de lançamento do título (vazio = sem classificação). */
   category_id: string;
   /**
-   * Conta contábil de despesa. **Derivada da categoria** (C13) - a tela não
+   * Conta contábil de despesa. **Derivada da categoria** - a tela não
    * a escolhe diretamente.
    */
   chart_of_account_id: string;
@@ -484,7 +484,7 @@ export interface AccountsPayableDto {
   updated_at: string | null;
 }
 
-/** Título a receber (DTO). */
+/** Título a receber. */
 export interface AccountsReceivableDto {
   /** `original + juros + multa − desconto`. */
   amount: DecimalText;
@@ -496,7 +496,7 @@ export interface AccountsReceivableDto {
   auto_collect: boolean | null;
   /**
    * Categoria de lançamento do título (vazio = sem classificação). A conta
-   * contábil de receita é derivada dela (C13).
+   * contábil de receita é derivada dela.
    */
   category_id: string;
   /** Conta contábil de receita. */
@@ -688,10 +688,7 @@ export interface AcquiringOptionDto {
    * (`account-session`) devolve `422`: a tela não monta o painel.
    */
   embedded_panel: boolean;
-  /**
-   * Parte fixa da tarifa que o **lojista paga** (decimal string). Mesma
-   * origem e mesmo aviso do `Self::fee_percent`.
-   */
+  /** Parte fixa da tarifa que o **lojista paga** (decimal string). */
   fee_fixed: DecimalText;
   /**
    * Percentual da tarifa que o **lojista paga** neste adquirente/método
@@ -704,7 +701,7 @@ export interface AcquiringOptionDto {
   fee_percent: DecimalText;
   /**
    * Preço do lojista por número de parcelas, de 2x ao teto do adquirente, só
-   * no cartão. Como o `Self::fee_percent`, nunca o custo.
+   * no cartão.
    */
   installment_prices: AcquiringInstallmentPriceDto[];
   /** `true` no adquirente escolhido hoje no escopo. */
@@ -748,7 +745,7 @@ export interface AcquiringOptionDto {
   payout_fee_fixed: DecimalTextOrEmpty;
   /**
    * Tarifa percentual por saque (decimal string, 0-100; vazio = não
-   * cadastrada). Mesmo contrato do `Self::payout_fee_fixed`.
+   * cadastrada).
    */
   payout_fee_percent: DecimalTextOrEmpty;
   /** Código (`pluggo`, `pagarme`). */
@@ -925,17 +922,14 @@ export interface AddressAddBody {
   address_type: IamAddressType;
   /** Cidade (ex.: `"São Paulo"`). */
   city: string;
-  /**
-   * Complemento do endereço, ex.: `"Apto 42"`, `"Bloco B"` (opcional).
-   * Enviado ao backend como string vazia quando ausente.
-   */
+  /** Complemento do endereço, ex.: `"Apto 42"`, `"Bloco B"` (opcional). */
   complement?: string | null;
   /** Código de país ISO 3166-1 alpha-2 (ex.: `"BR"`, `"US"`). */
   country: string;
   /**
    * Indica se este deve ser o endereço principal para o tipo informado.
    *
-   * Se `true`, o backend pode rebaixar outro endereço do mesmo tipo que
+   * Se `true`, a API pode rebaixar outro endereço do mesmo tipo que
    * já estava marcado como principal.
    */
   is_main: boolean;
@@ -977,7 +971,7 @@ export interface AddressUpdateBody {
   /** Código de país ISO 3166-1 alpha-2 (ex.: `"BR"`). */
   country: string;
   /**
-   * Define se este é o endereço principal. Se `true`, o backend pode
+   * Define se este é o endereço principal. Se `true`, a API pode
    * rebaixar o anterior endereço principal do mesmo tipo.
    */
   is_main: boolean;
@@ -2189,12 +2183,12 @@ export interface AiChatLimitsBody {
   org_monthly_cap_brl?: string | null;
   /**
    * `true` volta a lista de avisos da organização ao padrão de fábrica (80%), apagando a lista
-   * gravada. Ignora o campo da lista (#0000051).
+   * gravada. Ignora o campo da lista.
    */
   reset_alerts?: boolean;
   /**
    * `true` volta a lista padrão de avisos dos membros ao padrão de fábrica (80%), apagando a lista
-   * gravada. Ignora o campo da lista (#0000051).
+   * gravada. Ignora o campo da lista.
    */
   reset_member_default_alerts?: boolean;
 }
@@ -2305,7 +2299,7 @@ export interface AiChatRegenerateBody {
 }
 
 /**
- * `data:` do evento `restart` (#0000080, só com `accepts_restart: true`): o
+ * `data:` do evento `restart` (só com `accepts_restart: true`): o
  * modelo caiu no meio da resposta e ela recomeça do zero no próximo modelo
  * da cadeia. Descarte o texto já recebido desta resposta; os `delta`
  * seguintes são a resposta nova. Só o modelo que respondeu é cobrado.
@@ -2320,7 +2314,7 @@ export interface AiChatRestartEvent {
 /** O corpo do envio de mensagem. */
 export interface AiChatSendBody {
   /**
-   * Retomada (#0000080): `true` diz que a tela trata o evento `restart`.
+   * Retomada: `true` diz que a tela trata o evento `restart`.
    * Se o modelo cair no meio da resposta e houver outro na cadeia, a
    * resposta recomeça do zero nele: descarte o texto já recebido e siga
    * com os `delta` novos. Ausente ou `false` = como antes (o texto parcial
@@ -2352,7 +2346,7 @@ export interface AiChatSpend {
    * `PUT.../limits/members/{member_id}`.
    */
   alerts: number[] | null;
-  /** Quanto de `cap_brl` é aumento só até o fechamento (#0000051). */
+  /** Quanto de `cap_brl` é aumento só até o fechamento. */
   boost_brl: string;
   /**
    * O teto que vale para a linha no ciclo: o efetivo, já com o aumento
@@ -2459,7 +2453,7 @@ export interface AiChatUsage {
   organization: AiChatSpend | null;
 }
 
-/** O aceite único da I.A. pela organização (#0000085). */
+/** O aceite único da I.A. pela organização. */
 export interface AiConsentDto {
   /**
    * Vale agora: aceito e não revogado. Sem ele, atendimento, agentes,
@@ -2555,10 +2549,7 @@ export interface AiGuideCreateConversationBody {
 /** O tipo do conteúdo citado (só para o schema: o fio leva o texto). */
 export type AiGuideDocKind = "tutorial" | "flow" | "faq";
 
-/**
- * O corpo do `POST /v1/ai/guide/plans/{id}/execute`. Sem `Debug`: a prova não
- * pode aparecer em registro nenhum.
- */
+/** O corpo do `POST /v1/ai/guide/plans/{id}/execute`. */
 export interface AiGuideExecutePlanBody {
   /** A prova devolvida por `POST /v1/auth/plan-proofs`. */
   proof: string;
@@ -2702,7 +2693,7 @@ export interface AiGuideSendBody {
    */
   accepts_plans?: boolean;
   /**
-   * Retomada (#0000080), o mesmo de `AiChatSendBody.accepts_restart`:
+   * Retomada, o mesmo de `AiChatSendBody.accepts_restart`:
    * `true` diz que a tela trata o evento `restart`. As fontes e o título
    * não se repetem na retomada.
    */
@@ -2769,12 +2760,12 @@ export interface AiGuideSettingsBody {
   monthly_cap_brl?: string | null;
   /**
    * `true` volta a lista de avisos da organização ao padrão de fábrica (80%), apagando a lista
-   * gravada. Ignora o campo da lista (#0000051).
+   * gravada. Ignora o campo da lista.
    */
   reset_alerts?: boolean;
   /**
    * `true` volta a lista de avisos dos membros ao padrão de fábrica (80%), apagando a lista
-   * gravada. Ignora o campo da lista (#0000051).
+   * gravada. Ignora o campo da lista.
    */
   reset_member_alerts?: boolean;
 }
@@ -2807,7 +2798,7 @@ export interface AiGuideSourcesEvent {
 
 /** O consumo do assistente num mês: do membro ou da organização. */
 export interface AiGuideSpend {
-  /** Quanto de `cap_brl` é aumento só até o fechamento (#0000051). */
+  /** Quanto de `cap_brl` é aumento só até o fechamento. */
   boost_brl: string;
   /**
    * O teto que vale para a linha no ciclo: o efetivo, já com o aumento
@@ -3141,8 +3132,8 @@ export interface AllHealthResponse {
   fiscal: boolean;
   flow: boolean;
   /**
-   * Gateway sempre `true` quando esta resposta é entregue - se o processo
-   * gateway está morto, o cliente não recebe resposta alguma.
+   * API sempre `true` quando esta resposta é entregue - se o processo
+   * API está morto, o cliente não recebe resposta alguma.
    */
   gateway: boolean;
   hooks: boolean;
@@ -3257,9 +3248,7 @@ export type ApiKeyCreatedDto = ApiKeyDto & {
 };
 
 /**
- * Uma chave como a borda a devolve: **sem segredo**, sempre.
- *
- * ⚠️ Tipo nomeado, e não `serde_json::Value`. Os três handlers
+ * Os três handlers
  * deste módulo declaravam o corpo como valor livre, e o `openapi.json` saía com
  * `"schema": {}`: gerador de cliente nenhum produz esses tipos, e eles são os
  * dois primeiros passos de qualquer integração.
@@ -3546,7 +3535,7 @@ export interface AppScopeDto {
 
 /**
  * Corpo da troca: código (`authorization_code`, o padrão) ou token do
- * próprio sistema (`client_credentials`, Training#0000003).
+ * próprio sistema (`client_credentials`).
  */
 export interface AppTokenBody {
   /** Id do app no registro (ex.: `fzc_treinamento`; `treinamento` também serve). */
@@ -3590,7 +3579,7 @@ export interface ApplyCouponBody {
   code: string;
 }
 
-/** Fluxo de aprovação (DTO de resposta). */
+/** Fluxo de aprovação. */
 export interface ApprovalFlowDto {
   /** Criação (RFC3339). */
   created_at: string;
@@ -3632,7 +3621,7 @@ export interface ApprovalFlowStepBody {
   step_order: number;
 }
 
-/** Etapa de um fluxo de aprovação (DTO de resposta). */
+/** Etapa de um fluxo de aprovação. */
 export interface ApprovalFlowStepDto {
   /** Membro aprovador específico (vazio = usa `approver_role_name`). */
   approver_member_id: string;
@@ -3674,12 +3663,7 @@ export interface ApprovalInstanceDto {
   submitter_member_id: string;
   /** Valor de face do título, decimal string (vazio = não resolvido). */
   target_amount: DecimalTextOrEmpty;
-  /**
-   * Contraparte (credor no AP, devedor no AR) - id de pessoa no `iam`.
-   *
-   * Vai o **id**, não o nome: quem resolve nome é o `NameResolver` do front,
-   * e denormalizá-lo aqui o faria envelhecer a cada renomeação no cadastro.
-   */
+  /** Contraparte (credor no AP, devedor no AR) - id de pessoa no `iam`. */
   target_counterpart_person_id: string;
   /** Descrição do título (vazio = não resolvido). */
   target_description: string;
@@ -3735,22 +3719,18 @@ export interface ApprovalStepInstanceDto {
   step_order: number;
 }
 
-/**
- * Estado do arquivo: só documenta os valores, o fio é texto.
- * `unspecified` só sai com valor do proto fora do vocabulário.
- */
+/** Estado do arquivo: só documenta os valores, o fio é texto. */
 export type ArchiveFileStatus = "pending_scan" | "ready" | "quarantined" | "scan_failed" | "failed" | "denied" | "unspecified";
 
 /**
  * Sujeito da concessão devolvida: só documenta os valores, o
- * fio é texto. `unspecified` só sai com valor do proto fora do vocabulário.
+ * fio é texto.
  */
 export type ArchiveGrantSubject = "organization" | "person" | "unspecified";
 
 /**
  * Permissão do arquivo ou da concessão: só documenta os
- * valores, o fio é texto. `unspecified` só sai com valor do proto fora do
- * vocabulário.
+ * valores, o fio é texto.
  */
 export type ArchivePermission = "view" | "edit" | "unspecified";
 
@@ -3759,8 +3739,7 @@ export type ArchivePurgeReason = "manual" | "system" | "retention" | "quarantine
 
 /**
  * Decisão gravada na revisão de quarentena: só documenta os
- * valores, o fio é texto. `unspecified` só sai com valor do proto fora do
- * vocabulário.
+ * valores, o fio é texto.
  */
 export type ArchiveReviewDecision = "release" | "uphold" | "unspecified";
 
@@ -3778,7 +3757,7 @@ export type ArchiveScanVerdict = "clean" | "suspicious" | "malicious" | "unspeci
 
 /**
  * Escopo de acesso devolvido: só documenta os valores, o fio é
- * texto. `unspecified` só sai com valor do proto fora do vocabulário.
+ * texto.
  */
 export type ArchiveScope = "owner" | "people" | "organization" | "tenant" | "unspecified";
 
@@ -3787,8 +3766,7 @@ export type ArchiveScopeInput = "owner" | "people" | "organization" | "tenant";
 
 /**
  * Tipo do link de compartilhamento devolvido: só documenta os
- * valores, o fio é texto. `unspecified` só sai com valor do proto fora do
- * vocabulário.
+ * valores, o fio é texto.
  */
 export type ArchiveShareLinkKind = "public" | "self" | "unspecified";
 
@@ -3797,7 +3775,7 @@ export type ArchiveVaultStatus = "active" | "suspended";
 
 /**
  * Visibilidade devolvida: só documenta os valores, o fio é
- * texto. `unspecified` só sai com valor do proto fora do vocabulário.
+ * texto.
  */
 export type ArchiveVisibility = "public" | "private" | "unspecified";
 
@@ -3926,7 +3904,7 @@ export interface AttemptDto {
   response_code: number;
 }
 
-/** O teto do mês da I.A. dos agentes (#0000084). */
+/** O teto do mês da I.A. dos agentes. */
 export interface AttendanceLimits {
   /** O teto do mês em reais (`"150.00"`); `null` é sem teto. */
   monthly_cap_brl: string | null;
@@ -4394,7 +4372,7 @@ export interface BadgeDto {
   unread: number;
 }
 
-/** Conta bancária (DTO de resposta). */
+/** Conta bancária. */
 export interface BankAccountDto {
   /** Dígito da conta (vazio = banco não usa). */
   account_digit: string;
@@ -4434,7 +4412,7 @@ export interface BankAccountsListDto {
   next_page_token: string;
 }
 
-/** Conciliação (DTO). */
+/** Conciliação. */
 export interface BankReconciliationDto {
   /** Linha de extrato. */
   bank_statement_line_id: string;
@@ -4448,7 +4426,7 @@ export interface BankReconciliationDto {
   ledger_entry_date: string | null;
   /**
    * Descrição do lançamento pareado (vazio = sem descrição). Existe para
-   * que a tela não precise exibir o Snowflake cru (C10).
+   * que a tela não precise exibir o Snowflake cru.
    */
   ledger_entry_description: string;
   /** Lançamento interno; no grupo, o primeiro (menor id). */
@@ -4459,7 +4437,6 @@ export interface BankReconciliationDto {
    * recente e `ledger_entry_description` vem vazia.
    */
   ledger_entry_ids: string[];
-  /** Operador (UserId - do `RequestContext`). */
   matched_by: string;
   /** Justificativa. */
   notes: string;
@@ -4469,7 +4446,7 @@ export interface BankReconciliationDto {
   updated_at: string | null;
 }
 
-/** Linha de extrato (DTO). */
+/** Linha de extrato. */
 export interface BankStatementLineDto {
   /** Valor com sinal. */
   amount: DecimalText;
@@ -4507,8 +4484,7 @@ export type BearerTokenType = "Bearer";
  * Request body for `POST /v1/auth/passkeys/register/begin`.
  *
  * Optional friendly label for the passkey being registered (e.g. the device
- * name). Empty/absent means "no label". No constraint applies, so the field is
- * `#[garde(skip)]`.
+ * name). Empty/absent means "no label".
  */
 export interface BeginPasskeyRegistrationBody {
   /** Friendly name for the passkey. Defaults to an empty string when absent. */
@@ -5253,9 +5229,7 @@ export interface BoardsHistoryPage {
 /**
  * Um membro do quadro privado.
  *
- * Só de saída. A entrada é o `MemberInput`: com um tipo só
- * para os dois sentidos, o `name` levava `skip_deserializing`, e o utoipa
- * tirava o campo do schema, embora ele saísse em toda resposta.
+ * Só de saída.
  */
 export interface BoardsMember {
   /** Vínculo da pessoa na organização. */
@@ -5999,7 +5973,7 @@ export interface BudgetUpdateBody {
   notes?: string | null;
 }
 
-/** Unidade de Negócio (DTO de resposta). */
+/** Unidade de Negócio. */
 export interface BusinessUnitDto {
   /** Criação (RFC3339). */
   created_at: string;
@@ -6162,10 +6136,7 @@ export interface CaptureChargeBody {
 }
 
 /**
- * Corpo de `POST /v1/checkout/public/checkouts/{token}/lead`.
- *
- * 🚨 **É a única escrita de contato da borda anônima, e ela só acontece com
- * consentimento explícito.** Não há documento, endereço nem cartão aqui de
+ * Corpo de `POST /v1/checkout/public/checkouts/{token}/lead`. Não há documento, endereço nem cartão aqui de
  * propósito: o lead precisa de por onde chamar a pessoa de volta, e o cadastro
  * de verdade nasce no pagamento, conferido por quem emite a cobrança.
  */
@@ -6279,7 +6250,7 @@ export interface CardPaymentBody {
    * A emissão fica presa a esse adquirente.
    */
   provider_code?: string | null;
-  /** Texto na fatura do portador (sanitizado/truncado a 13 no backend). */
+  /** Texto na fatura do portador (sanitizado/truncado a 13 na API). */
   statement_descriptor?: string | null;
 }
 
@@ -6634,7 +6605,7 @@ export interface CatalogCustomFieldDefDto {
   is_required: boolean;
   /** "Peso líquido (kg)" */
   label: string;
-  /** Só para SELECT. */
+  /** Só para o tipo de escolha. */
   options: CatalogCustomFieldOptionDto[];
   /**
    * Rótulo estável.
@@ -6869,7 +6840,7 @@ export interface CatalogProductDto {
   track_serials: boolean;
   /** Última alteração (RFC 3339). */
   updated_at: string | null;
-  /** Quantas variantes o modelo tem hoje. >= 1 sempre (invariante C1). */
+  /** Quantas variantes o modelo tem hoje. */
   variant_count: number;
 }
 
@@ -7107,7 +7078,7 @@ export interface CategoryBody {
   slug?: string | null;
 }
 
-/** Categoria de lançamento (DTO de resposta). */
+/** Categoria de lançamento. */
 export interface CategoryDto {
   /** Alvo: `payable` | `receivable` | `both`. */
   applies_to: PayCategoryTarget;
@@ -7245,12 +7216,7 @@ export interface CertificatesListDto {
   next_page_token: string;
 }
 
-/**
- * Request body for `POST /v1/auth/password`.
- *
- * `Debug` is written by hand so that neither password can reach a log line
- * through a stray `?body`.
- */
+/** Request body for `POST /v1/auth/password`. */
 export interface ChangePasswordBody {
   /**
    * The password in force today. Required even though the session is valid:
@@ -7485,7 +7451,7 @@ export interface ChargeDto {
   updated_at: string | null;
 }
 
-/** Instrução de cobrança (DTO de resposta). */
+/** Instrução de cobrança. */
 export interface ChargeInstructionDto {
   /** Texto de instrução exibido na cobrança. */
   instructions: string;
@@ -7551,7 +7517,7 @@ export interface ChargeOverviewPageDto {
 }
 
 /**
- * Endereço do pagador - obrigatório para **boleto registrado** (o backend
+ * Endereço do pagador - obrigatório para **boleto registrado** (a API
  * rejeita `422` se o método exigir e faltar).
  */
 export interface ChargePayerAddressBody {
@@ -7656,7 +7622,7 @@ export interface ChargeSubscriptionCycleDto {
   outcome: PayCycleChargeOutcome;
 }
 
-/** Condições de cobrança nomeadas (DTO de resposta). */
+/** Condições de cobrança nomeadas. */
 export interface ChargeTermsTemplateDto {
   /** Criação (RFC3339). */
   created_at: string;
@@ -8600,10 +8566,7 @@ export interface CheckoutDto {
   allowed_methods: CheckoutMethodName[];
   /**
    * Cupom que o PAGADOR digitou e que o pagamento resgatou (vazio
-   * = cesta sem cupom digitado, ou ainda não paga).
-   *
-   * ⚠️ Não é o `CheckoutDto::coupon_code`, que é a campanha que o LOJISTA
-   * repassa à adesão do plano. Este é o desconto de uma compra só, decidido
+   * = cesta sem cupom digitado, ou ainda não paga). Este é o desconto de uma compra só, decidido
    * na tela pública.
    */
   applied_coupon_code: string;
@@ -8626,8 +8589,7 @@ export interface CheckoutDto {
    * `pay` do outro lado de uma chamada de rede, "a cobrança mais recente
    * do título" não é resposta idempotente, e uma retentativa depois de uma
    * resposta perdida emitiria um segundo código de barras. E só existe aqui
-   * - a vista anônima publica o instrumento e jamais o id da cobrança
-   *  (`CH4`).
+   * - a vista anônima publica o instrumento e jamais o id da cobrança.
    */
   charge_id: string;
   /**
@@ -8773,7 +8735,7 @@ export interface CheckoutDto {
 
 /** Envelope canônico de erro das rotas do pagador no checkout, com o `code` que lista os motivos de recusa. */
 export interface CheckoutErrorEnvelopeDto {
-  /** Motivo da recusa do pagador (`CheckoutRefusalCode`) quando o serviço recusou; nos erros de borda (corpo inválido, rate limit) o mesmo campo leva o código da borda. */
+  /** Motivo da recusa do pagador (`CheckoutRefusalCode`) quando o serviço recusou; nos erros de API (corpo inválido, rate limit) o mesmo campo leva o código da API. */
   code: CheckoutRefusalCode | string;
   /**
    * Id de correlação que atravessa serviços. Igual ao `request_id` quando o
@@ -8787,10 +8749,7 @@ export interface CheckoutErrorEnvelopeDto {
    * `forbidden`). É o campo para o cliente ramificar, nunca a `message`.
    */
   error: string;
-  /**
-   * Presente **apenas** em erro interno (500) e em panic. Identifica o
-   * incidente no log sem revelar a causa ao cliente.
-   */
+  /** Presente **apenas** em erro interno (500) e em panic. */
   incident_id?: string | null;
   /** Mensagem sanitizada, em inglês, destinada a humano. */
   message: string;
@@ -8817,10 +8776,6 @@ export interface CheckoutFormFieldBody {
    * Qual campo: `name`, `document`, `email`, `phone`, `address.zip_code`,
    * `address.street`, `address.number`, `address.complement`,
    * `address.neighborhood`, `address.city` ou `address.state`.
-   *
-   * ⚠️ Quem recusa o slug desconhecido é o serviço, e não um `enum` aqui: o
-   * vocabulário é dele, e uma segunda lista no gateway divergiria dele no
-   * primeiro campo novo.
    */
   field: string;
   /**
@@ -9074,7 +9029,7 @@ export type CheckoutReturnStatus = "paid" | "canceled";
 
 /** Corpo de `POST /v1/checkout/public/sessions`. */
 export interface CheckoutSessionBody {
-  /** O `client_secret` que o backend do integrador recebeu ao criar a cesta. */
+  /** O `client_secret` que a API do integrador recebeu ao criar a cesta. */
   client_secret: string;
   /** `pk_live_…` ou `pk_test_…`. */
   publishable_key: string;
@@ -9364,12 +9319,7 @@ export interface CloseCashSessionBody {
   notes?: string | null;
 }
 
-/**
- * Corpo de fechamento de período fiscal por intervalo de datas (flexível).
- *
- * tenant_id e member_id NUNCA estão aqui - injetados pelo gateway via
- * `RequestContext`. `organization_id` opcional refina o escopo.
- */
+/** Corpo de fechamento de período fiscal por intervalo de datas (flexível). `organization_id` opcional refina o escopo. */
 export interface CloseFiscalPeriodRangeBody {
   /** Término do intervalo (`YYYY-MM-DD`, inclusive). */
   end_date: string;
@@ -9378,7 +9328,7 @@ export interface CloseFiscalPeriodRangeBody {
   /**
    * Organização dona (Snowflake decimal). Ausente = organização ativa da
    * requisição (`X-Organization-Id`). Não existe período da empresa toda:
-   * sem organização ativa o `pay` recusa (C16).
+   * sem organização ativa o `pay` recusa.
    */
   organization_id?: string | null;
   /** Início do intervalo (`YYYY-MM-DD`, inclusive). */
@@ -9393,16 +9343,11 @@ export interface ClosePortalSessionBody {
 
 /** O desfecho da saída. */
 export interface ClosedPortalSessionDto {
-  /**
-   * `false` quando não havia sessão viva naquele token.
-   *
-   * ⚠️ **Não é erro**: sair duas vezes é o mesmo desfecho para quem sai, e
-   * distinguir os dois casos diria a quem sonda que aquele token existiu.
-   */
+  /** `false` quando não havia sessão viva naquele token. */
   closed: boolean;
 }
 
-/** CNAE (DTO). */
+/** CNAE. */
 export interface CnaeDto {
   /** Código do CNAE. */
   code: string;
@@ -9410,7 +9355,7 @@ export interface CnaeDto {
   description: string;
 }
 
-/** Dados cadastrais de um CNPJ (DTO de resposta da consulta à Receita). */
+/** Dados cadastrais de um CNPJ. */
 export interface CnpjInfoDto {
   /** CNPJ consultado (somente dígitos). */
   cnpj: string;
@@ -9692,10 +9637,7 @@ export interface CommunityCalendarFeed {
    * foi lido ou sem link ativo.
    */
   last_read_at: string | null;
-  /**
-   * Só na criação e no giro: o token. O endereço a colar no Google ou no
-   * Outlook é `{gateway}/v1/community/public/feeds/{token}.ics`.
-   */
+  /** Só na criação e no giro: o token. */
   token: string;
 }
 
@@ -11250,7 +11192,7 @@ export interface CostAdjustmentLineBody {
 
 /** Centro de custo. */
 export interface CostCenterDto {
-  /** Setor (unidade de negócio) do centro; vazio = sem setor (C19). */
+  /** Setor (unidade de negócio) do centro; vazio = sem setor. */
   business_unit_id: string;
   /** Código. */
   code: string;
@@ -11492,7 +11434,7 @@ export interface CouponPageDto {
  *
  * ⚠️ Nada aqui é dado pessoal nem identificador interno: sai o código que a
  * pessoa digitou (na grafia da campanha) e três valores. O id da campanha
- * **não** sai, pelo mesmo motivo de o `plan_id` não sair (`CH4`).
+ * **não** sai, pelo mesmo motivo de o `plan_id` não sair.
  */
 export interface CouponPreviewDto {
   /** Código na grafia canônica da campanha. */
@@ -11650,10 +11592,7 @@ export interface CreateApiKeyBody {
    */
   expires_on?: string;
   /**
-   * `live` (padrão, prefixo `fz_`) ou `test` (prefixo `test_`). A chave de teste só alcança `POST /v1/checkout/checkouts`
-   * (o portão da borda recusa o resto com `403 test_mode_not_supported`) e
-   * as cestas que ela cria nascem `livemode=false`: nada toca PSP, título,
-   * venda nem lançamento. Com `permissions` vazio, a chave de teste recebe o
+   * `live` (padrão, prefixo `fz_`) ou `test` (prefixo `test_`). Com `permissions` vazio, a chave de teste recebe o
    * preset `["pay.checkout.create"]` em vez de herdar tudo do criador.
    */
   mode?: ApiKeyModeDto;
@@ -11694,12 +11633,7 @@ export interface CreateAppClientBody {
   website_url?: string | null;
 }
 
-/**
- * Corpo de criação de Fluxo de Aprovação.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. `organization_id` opcional refina o escopo.
- */
+/** Corpo de criação de Fluxo de Aprovação. `organization_id` opcional refina o escopo. */
 export interface CreateApprovalFlowBody {
   /** Piso de valor (decimal string; ausente = sem piso). */
   min_amount?: string | null;
@@ -11734,12 +11668,7 @@ export interface CreateAttributeBody {
   values: AttributeValueBody[];
 }
 
-/**
- * Corpo de cadastro de Conta bancária.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. `organization_id` opcional refina o escopo.
- */
+/** Corpo de cadastro de Conta bancária. `organization_id` opcional refina o escopo. */
 export interface CreateBankAccountBody {
   /** Dígito da conta. */
   account_digit?: string | null;
@@ -11821,12 +11750,7 @@ export interface CreateBrandBody {
   slug?: string | null;
 }
 
-/**
- * Corpo de criação de Unidade de Negócio.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. `organization_id` opcional refina o escopo.
- */
+/** Corpo de criação de Unidade de Negócio. `organization_id` opcional refina o escopo. */
 export interface CreateBusinessUnitBody {
   /** Nome de exibição. */
   name: string;
@@ -11875,12 +11799,7 @@ export interface CreateCashTerminalBody {
   withdrawal_limit?: DecimalText | null;
 }
 
-/**
- * Corpo de criação de Categoria.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. `organization_id` opcional refina o escopo.
- */
+/** Corpo de criação de Categoria. `organization_id` opcional refina o escopo. */
 export interface CreateCategoryBody {
   /** Alvo: `payable` | `receivable` | `both`. */
   applies_to: PayCategoryTarget;
@@ -11898,24 +11817,24 @@ export interface CreateChargeBody {
   accounts_receivable_id?: string | null;
   /**
    * Valor (decimal). Em `crypto` é o pedido em moeda fiduciária (ex.: R$
-   * 10,00): o backend cota e trava o valor no ativo.
+   * 10,00): a API cota e trava o valor no ativo.
    */
   amount: string;
   /**
-   * Person beneficiária (carteira JIT): o backend resolve - e cria, se
+   * Person beneficiária (carteira JIT): a API resolve - e cria, se
    * preciso - a wallet `(conta da person, provider roteado, moeda)` na
    * emissão. Alternativa a `beneficiary_wallet_id`.
    */
   beneficiary_person_id?: string | null;
   /**
    * Wallet do cliente a creditar quando paga (Snowflake decimal). Alternativa
-   * a `beneficiary_person_id` - exatamente UM dos dois (validado no backend).
+   * a `beneficiary_person_id` - exatamente UM dos dois (validado na API).
    */
   beneficiary_wallet_id?: string;
   card?: CardPaymentBody | null;
   /**
    * Ativo cripto: `XMR` | `BTC` | `LTC` | `DOGE`. Obrigatório
-   * quando `method = crypto`; proibido nos demais (validado no backend).
+   * quando `method = crypto`; proibido nos demais (validado na API).
    *
    * A cotação fica travada por 30 minutos e o valor sobe arredondado no
    * passo do ativo. A resposta traz o endereço exclusivo da cobrança e o
@@ -12002,16 +11921,13 @@ export interface CreateChargeTermsTemplateBody {
 }
 
 /**
- * Corpo de criação de conta contábil no Plano de Contas.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. `organization_id` é opcional e refina o escopo dentro
+ * Corpo de criação de conta contábil no Plano de Contas. `organization_id` é opcional e refina o escopo dentro
  * do tenant.
  */
 export interface CreateChartAccountBody {
   /**
    * Código hierárquico de classificação (ex: `1.2.01`). Deve ser único
-   * no escopo tenant/organização. O backend rejeita duplicatas com `ALREADY_EXISTS`.
+   * no escopo tenant/organização. A API rejeita duplicatas com `ALREADY_EXISTS`.
    */
   code: string;
   /**
@@ -12024,8 +11940,7 @@ export interface CreateChartAccountBody {
   name: string;
   /**
    * Natureza contábil. Valores válidos: `asset`, `liability`, `equity`,
-   * `revenue`, `expense`, `result`. String desconhecida → `Unspecified` →
-   * backend rejeita com `INVALID_ARGUMENT`.
+   * `revenue`, `expense`, `result`.
    */
   nature: PayChartNature;
   /**
@@ -12069,13 +11984,7 @@ export interface CreateCheckoutBody {
   cancel_url?: string | null;
   /** Categoria de lançamento do título que o pagamento cria. */
   category_id?: string | null;
-  /**
-   * Código da campanha repassada à adesão.
-   *
-   * ⚠️ Vem em par com `Self::coupon_scope`, e exige `Self::plan_id`: o
-   * motor de desconto é do **ciclo**, e cupom sem plano não tem sobre o que
-   * incidir.
-   */
+  /** Código da campanha repassada à adesão. */
   coupon_code?: string | null;
   /** Quantidade de ciclos, obrigatória em `n_cycles`. */
   coupon_cycles?: number | null;
@@ -12115,8 +12024,6 @@ export interface CreateCheckoutBody {
    *
    * ⚠️ **Ausente é válido** desde a cesta de assinatura: o que se
    * compra ali é o plano, e exigir uma linha aqui obrigaria a inventar uma.
-   * Quem recusa a cesta sem linha E sem plano é o serviço, que é quem sabe
-   * se o `plan_id` resolve - o gateway não tem regra de negócio, e uma segunda régua aqui divergiria da dele na primeira mudança.
    */
   items?: CreateCheckoutItemBody[];
   /**
@@ -12148,9 +12055,7 @@ export interface CreateCheckoutBody {
    */
   origin_id?: string | null;
   /**
-   * Módulo que mandou montar a cesta (`catalog`, `pos`, `marketplace`...).
-   *
-   * Vem em par com `Self::origin_id`: os **dois** juntos ou nenhum. É o que
+   * Módulo que mandou montar a cesta (`catalog`, `pos`, `marketplace`...). É o que
    * permite, depois do pagamento, chegar do título à cesta e da cesta ao
    * pedido que a originou.
    */
@@ -12316,30 +12221,24 @@ export interface CreateContactPersonBody {
    * limite de 200 caracteres é do serviço; aqui só o teto de transporte.
    */
   display_name?: string | null;
-  /**
-   * `individual` ou `legal`, como no cadastro de pessoas. Outro valor é
-   * recusado na borda com `422`.
-   */
+  /** `individual` ou `legal`, como no cadastro de pessoas. */
   person_type: SocialPersonType;
 }
 
 /**
- * Corpo de criação de Centro de Custo.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. `organization_id` é opcional e refina o escopo dentro
+ * Corpo de criação de Centro de Custo. `organization_id` é opcional e refina o escopo dentro
  * do tenant.
  */
 export interface CreateCostCenterBody {
   /**
-   * Setor (unidade de negócio) do centro, Snowflake decimal (C19).
+   * Setor (unidade de negócio) do centro, Snowflake decimal.
    * Ausente/vazio = sem setor. É este vínculo que faz um fluxo de aprovação
    * com escopo `business_unit` chegar a alcançar o título.
    */
   business_unit_id?: string | null;
   /**
    * Código único no escopo tenant/organização (ex: `"OPS.LOG"`).
-   * O backend rejeita duplicatas com `ALREADY_EXISTS` (409).
+   * A API rejeita duplicatas com `ALREADY_EXISTS` (409).
    */
   code: string;
   /**
@@ -12434,17 +12333,13 @@ export interface CreateCustomFieldBody {
 }
 
 /**
- * Corpo de criação de conta gráfica.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. O campo `organization_id` é opcional e refina o escopo
+ * Corpo de criação de conta gráfica. O campo `organization_id` é opcional e refina o escopo
  * dentro do tenant quando fornecido.
  */
 export interface CreateFinancialAccountBody {
   /**
    * Papel contábil da conta. Valores válidos: `customer`, `beneficiary`,
-   * `platform`, `fee`, `escrow`, `reserve`, `external`. String desconhecida
-   * é mapeada para `Unspecified` e rejeitada pelo backend com `INVALID_ARGUMENT`.
+   * `platform`, `fee`, `escrow`, `reserve`, `external`.
    */
   account_role: PayAccountRole;
   /**
@@ -12454,7 +12349,7 @@ export interface CreateFinancialAccountBody {
   iam_person_id: string;
   /**
    * Quando `true`, marca esta conta como padrão da pessoa.
-   * O backend garante unicidade de conta padrão por pessoa via
+   * A API garante unicidade de conta padrão por pessoa via
    * `ALREADY_EXISTS` (409) se já existir outra conta padrão.
    */
   is_default?: boolean | null;
@@ -12467,7 +12362,7 @@ export interface CreateFinancialAccountBody {
    * `true` = conta gerenciada pelo Ferrazio.
    * `false` = conta de integração com sistema de terceiro.
    * Ausente: `false` para `account_role=external` (o tenant só cria conta externa
-   * não gerenciada, D8 do #0000043) e `true` para os outros papéis.
+   * não gerenciada) e `true` para os outros papéis.
    */
   managed?: boolean | null;
   /** Nome de exibição para UI e relatórios. */
@@ -12479,12 +12374,7 @@ export interface CreateFinancialAccountBody {
   organization_id?: string | null;
 }
 
-/**
- * Corpo de criação de Agenda de envio ao contador.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`.
- */
+/** Corpo de criação de Agenda de envio ao contador. */
 export interface CreateFiscalDispatchScheduleBody {
   /** Nome do contador/escritório destinatário. */
   accountant_name: string;
@@ -12500,12 +12390,7 @@ export interface CreateFiscalDispatchScheduleBody {
   send_days: number[];
 }
 
-/**
- * Corpo de criação de Plano fiscal.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`.
- */
+/** Corpo de criação de Plano fiscal. */
 export interface CreateFiscalPlanBody {
   /** Início da vigência (`YYYY-MM-DD`). */
   effective_from: string;
@@ -12628,7 +12513,7 @@ export interface CreateMarketplaceAccountBody {
 }
 
 /**
- * Criação do documento. Nasce como **orçamento** (F1).
+ * Criação do documento. Nasce como **orçamento**.
  *
  * **Idempotente pela `external_ref`**: repetir com a mesma origem e
  * referência devolve o documento já criado em vez de criar um segundo.
@@ -12681,10 +12566,10 @@ export interface CreateOrganizationBody {
   /**
    * ID da organização pai (Snowflake decimal string). Vazio = organização raiz.
    *
-   * Deve pertencer ao mesmo tenant. O backend rejeita referências cross-tenant.
+   * Deve pertencer ao mesmo tenant. A API rejeita referências cross-tenant.
    */
   parent_organization_id?: string;
-  /** Status operacional: `inactive`, `active`, `blocked` ou `deleted`. Vazio = default do backend. */
+  /** Status operacional: `inactive`, `active`, `blocked` ou `deleted`. Vazio = padrão da API. */
   status?: IamOrgStatus;
 }
 
@@ -12717,12 +12602,7 @@ export interface CreatePairingCodeBody {
   warehouse_id: string;
 }
 
-/**
- * Corpo de criação de Conta a Pagar.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. O título é criado com status `open`.
- */
+/** Corpo de criação de Conta a Pagar. O título é criado com status `open`. */
 export interface CreatePayableBody {
   /**
    * Chave de acesso (44 dígitos) do DF-e que originou o título; ausente =
@@ -12769,7 +12649,7 @@ export interface CreatePayableBody {
   /** Credor (Snowflake decimal do `iam`). */
   iam_person_id: string;
   /**
-   * Chave de idempotência da criação, gerada pelo formulário (UX-G42).
+   * Chave de idempotência da criação, gerada pelo formulário.
    *
    * Repetir a mesma chave devolve o título já criado em vez de criar outro:
    * é o que sobrevive ao clique duplo e ao reenvio de rede. Obrigatória
@@ -12922,9 +12802,7 @@ export interface CreatePriceListBody {
  * Corpo da criação de produto.
  *
  * O produto é o **modelo** ("kipá de veludo"); quem é estocável é a variante
- * ("kipá azul 18cm"). Por isso o SKU da primeira variante vem aqui: todo produto
- * nasce com pelo menos uma (invariante C1), e quem não varia fica com uma de
- * assinatura vazia, sem exceção no motor.
+ * ("kipá azul 18cm").
  */
 export interface CreateProductBody {
   /**
@@ -12983,7 +12861,7 @@ export interface CreateProductBody {
    * lote identificado.
    */
   track_lots?: boolean;
-  /** Liga o rastreio por número de série: uma peça por movimento (invariante E9). */
+  /** Liga o rastreio por número de série: uma peça por movimento. */
   track_serials?: boolean;
   /**
    * Preço de venda da variante do produto simples, como **string decimal**,
@@ -13120,12 +12998,7 @@ export interface CreateReceiptBody {
   xml_base64?: string | null;
 }
 
-/**
- * Corpo de criação de Conta a Receber.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. O título é criado com status `open`.
- */
+/** Corpo de criação de Conta a Receber. O título é criado com status `open`. */
 export interface CreateReceivableBody {
   /**
    * "Cobrança automática" (régua do título). Ligada, o título
@@ -13198,7 +13071,7 @@ export interface CreateReceivableBody {
   /** Devedor (Snowflake decimal do `iam`). */
   iam_person_id: string;
   /**
-   * Chave de idempotência da criação, gerada pelo formulário (UX-G42).
+   * Chave de idempotência da criação, gerada pelo formulário.
    *
    * Repetir a mesma chave devolve o título já criado em vez de criar outro:
    * é o que sobrevive ao clique duplo e ao reenvio de rede. Obrigatória
@@ -13404,19 +13277,14 @@ export interface CreateSeriesBody {
   start_date: string;
 }
 
-/**
- * Corpo de criação de Pagamento a sócio.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`.
- */
+/** Corpo de criação de Pagamento a sócio. */
 export interface CreateSocioPaymentBody {
   /** Valor (decimal string, ex.: `"1500.00"`). */
   amount: string;
   /** Competência (`YYYY-MM-DD`). */
   competence_date: string;
   /**
-   * Chave de idempotência da criação, gerada pelo formulário (UX-G42).
+   * Chave de idempotência da criação, gerada pelo formulário.
    *
    * Repetir a mesma chave devolve o pagamento já lançado em vez de lançar
    * outro: é o que sobrevive ao clique duplo e ao reenvio de rede, e o que
@@ -13467,12 +13335,7 @@ export interface CreateTaxRateBody {
   tax_kind: PayTaxKind;
 }
 
-/**
- * Corpo de criação de Template.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. `organization_id` opcional refina o escopo.
- */
+/** Corpo de criação de Template. `organization_id` opcional refina o escopo. */
 export interface CreateTemplateBody {
   /**
    * O HTML como escrito no editor, quando o enviado (`html_template`) é
@@ -13481,7 +13344,7 @@ export interface CreateTemplateBody {
    */
   html_source?: string | null;
   /**
-   * Corpo HTML (MiniJinja), o que é enviado. Teto maior que o do
+   * Corpo HTML (Jinja), o que é enviado. Teto maior que o do
    * `html_source`: o CSS aplicado em cada elemento engorda o HTML.
    */
   html_template: string;
@@ -13494,7 +13357,7 @@ export interface CreateTemplateBody {
    * cliente). Ausente = o padrão da chave do template.
    */
   sender_key?: string | null;
-  /** Assunto (MiniJinja). */
+  /** Assunto (Jinja). */
   subject_template: string;
   /** Chave lógica (única por tenant/org). */
   template_key: string;
@@ -13592,10 +13455,7 @@ export interface CreateVariantBody {
  * Corpo de criação de wallet.
  *
  * Uma wallet é a unidade de saldo: uma conta gráfica pode ter múltiplas
- * wallets (uma por par adquirente × moeda). O par `(provider_id, currency)`
- * deve existir na tabela `provider_currencies` (habilitado
- * pelo operador na CLI `pay_provider_catalog`), caso contrário o backend
- * rejeita com `FAILED_PRECONDITION`.
+ * wallets (uma por par adquirente × moeda).
  * tenant_id NUNCA deve estar aqui.
  */
 export interface CreateWalletBody {
@@ -13679,7 +13539,7 @@ export type CreatedChargeDto = ChargeDto & ({
 });
 
 /**
- * Política de crédito do cliente (DTO de resposta).
+ * Política de crédito do cliente.
  * Cada limiar `null` = regra desligada.
  */
 export interface CreditPolicyDto {
@@ -13745,10 +13605,7 @@ export interface CurrencyTotalDto {
 }
 
 /**
- * O valor de um campo, no JSON.
- *
- * Os cinco membros são mutuamente exclusivos e espelham o `oneof` do proto -
- * que por sua vez espelha a coluna-por-tipo do banco. **Nenhum preenchido = o
+ * O valor de um campo, no JSON. **Nenhum preenchido = o
  * cliente está apagando aquele campo**: é como se limpa um valor sem precisar
  * de uma rota `DELETE` por campo.
  */
@@ -14095,12 +13952,7 @@ export interface DebtSimulateBody {
   rate_period: PayDebtRatePeriod;
 }
 
-/**
- * Corpo de decisão sobre uma etapa de uma instância de aprovação.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. Quem decide é o member autenticado (resolvido no backend).
- */
+/** Corpo de decisão sobre uma etapa de uma instância de aprovação. Quem decide é o member autenticado (resolvido na API). */
 export interface DecideBody {
   /** Comentário opcional. */
   comment?: string | null;
@@ -14110,15 +13962,11 @@ export interface DecideBody {
 
 /**
  * Decimal em texto: dinheiro, quantidade, taxa ou
- * percentual, com ponto e sem expoente (`"1234.56"`, `"-3"`, `"0.005"`). Só
- * documenta o formato na spec; o campo segue `String` no Rust.
+ * percentual, com ponto e sem expoente (`"1234.56"`, `"-3"`, `"0.005"`).
  */
 export type DecimalText = string;
 
-/**
- * `DecimalText` que pode vir vazio (`""` = não há valor), a convenção dos
- * protos para decimal ausente (`money::wire::to_wire_opt`).
- */
+/** `DecimalText` que pode vir vazio (`""` = não há valor). */
 export type DecimalTextOrEmpty = string;
 
 /** Resultado da remoção. */
@@ -14612,15 +14460,9 @@ export interface EligibleOrganizationDto {
 
 /** Body de `POST /v1/persons/{person_id}/emails`. */
 export interface EmailAddBody {
-  /**
-   * Endereço de email completo e válido (ex.: `"contato@empresa.com.br"`).
-   * Validado pela regra `garde::email` - retorna `422` se inválido.
-   */
+  /** Endereço de email completo e válido (ex.: `"contato@empresa.com.br"`). */
   email_address: string;
-  /**
-   * Indica se este deve ser o email principal da pessoa. Se `true`, o
-   * backend pode rebaixar outro email que estava marcado como principal.
-   */
+  /** Indica se este deve ser o email principal da pessoa. Se `true`, a API pode rebaixar outro email que estava marcado como principal. */
   is_main: boolean;
 }
 
@@ -14703,10 +14545,7 @@ export interface EmailSuppressionsListDto {
  * auditoria - trocar o endereço requer remover e adicionar um novo.
  */
 export interface EmailUpdateBody {
-  /**
-   * Define se este email passa a ser o principal da pessoa. Se `true`, o
-   * backend pode rebaixar o email que estava marcado como principal.
-   */
+  /** Define se este email passa a ser o principal da pessoa. Se `true`, a API pode rebaixar o email que estava marcado como principal. */
   is_main: boolean;
 }
 
@@ -14782,10 +14621,7 @@ export interface EnqueueReportBody {
  * Request body for `POST /v1/auth/mfa/enroll-totp`.
  *
  * Optional friendly label for the TOTP method being enrolled (e.g. the device
- * name). The field is optional at the JSON level via `#[serde(default)]`: an
- * empty/absent `name` means "let `iam` apply its default label". No garde
- * constraint applies, so the field is annotated `#[garde(skip)]` (the derive
- * requires every field to be either validated or explicitly skipped).
+ * name).
  */
 export interface EnrollTotpBody {
   name?: string;
@@ -14861,16 +14697,7 @@ export interface EntryBody {
 }
 
 /**
- * Envelope canônico de erro da plataforma.
- *
- * É a forma que **todo** erro de domínio ou de borda assume ao sair do
- * gateway: 402, 403, 404, 409, 412, 422 de domínio, 428, 429, 500 e 503 saem
- * assim. Espelha `errors::ErrorEnvelope`, produzido por
- * `errors::AppError::into_response`.
- *
- * Recusa de extractor (400 de JSON malformado, 415, 422 de desserialização),
- * recusa crua do `axum` e do `tower-http` (corpo vazio ou texto puro, que a
- * borda envelopa) e recusa de handler: todas saem nesta forma. Não existe
+ * Envelope canônico de erro da plataforma. Não existe
  * mais a forma fina `{"error": "..."}`.
  */
 export interface ErrorEnvelopeDto {
@@ -14896,10 +14723,7 @@ export interface ErrorEnvelopeDto {
    * `forbidden`). É o campo para o cliente ramificar, nunca a `message`.
    */
   error: string;
-  /**
-   * Presente **apenas** em erro interno (500) e em panic. Identifica o
-   * incidente no log sem revelar a causa ao cliente.
-   */
+  /** Presente **apenas** em erro interno (500) e em panic. */
   incident_id?: string | null;
   /** Mensagem sanitizada, em inglês, destinada a humano. */
   message: string;
@@ -15057,7 +14881,7 @@ export interface EtlPipelinePageDto {
 
 /**
  * O estado de uma transformação: enum na spec, e estado que
- * o gateway não conhece é falha alta, nunca `unknown`.
+ * a API não conhece é falha alta, nunca `unknown`.
  */
 export type EtlPipelineStatus = "active" | "archived";
 
@@ -15674,10 +15498,7 @@ export interface ExtraChargePaymentDto {
   reversed: boolean;
 }
 
-/**
- * Erro pontual em um campo do corpo, dentro de
- * `ErrorEnvelopeDto::details`.
- */
+/** Erro pontual em um campo do corpo. */
 export interface FieldErrorDto {
   /** Caminho do campo no payload (ex.: `email`, `items[0].sku`). */
   field: string;
@@ -15884,14 +15705,7 @@ export interface FinancialOperationDto {
   reference_id: string | null;
   /** Origem (`accounts_receivable`/…) ou vazio. */
   reference_kind: string;
-  /**
-   * Descrição legível do documento de origem (vazio = não resolvido).
-   *
-   * MA09 - a tela mostrava só `<reference_kind> #<reference_id>`
-   * (`psp_charge #23578224365928448`), um id técnico que não diz nada ao
-   * operador. Resolvido no mesmo SELECT da operação, sem dinheiro
-   * formatado: a formatação é do front, que conhece o locale.
-   */
+  /** Descrição legível do documento de origem (vazio = não resolvido). */
   reference_label: string;
   /** Operação original estornada (vazio se `operation_type != reversal`). */
   reversal_of: string;
@@ -15917,7 +15731,7 @@ export interface FinancialPositionDto {
   receivable_open: DecimalText;
 }
 
-/** Configuração financeira de atraso (DTO de resposta). */
+/** Configuração financeira de atraso. */
 export interface FinancialSettingsDto {
   /**
    * - adquirente escolhido pelo lojista (Snowflake decimal).
@@ -16006,8 +15820,7 @@ export interface FinishMfaPasskeyBody {
  * Request body for `POST /v1/auth/passkeys/login/finish`.
  *
  * Carries the `auth_id` from the begin step and the browser's
- * `PublicKeyCredential` (as a raw JSON string in `credential_json`). The gateway
- * never parses `credential_json` - it forwards it opaque to `iam`.
+ * `PublicKeyCredential` (as a raw JSON string in `credential_json`).
  */
 export interface FinishPasskeyAuthenticationBody {
   /**
@@ -16027,7 +15840,6 @@ export interface FinishPasskeyAuthenticationBody {
  *
  * Carries the `registration_id` from the begin step and the browser's
  * `RegisterPublicKeyCredential` (as a raw JSON string in `credential_json`).
- * The gateway never parses `credential_json` - it forwards it opaque to `iam`.
  */
 export interface FinishPasskeyRegistrationBody {
   /**
@@ -16117,7 +15929,7 @@ export interface FiscalDispatchRunDto {
   status: PayFiscalDispatchStatus;
 }
 
-/** Agenda de envio ao contador (DTO de resposta). */
+/** Agenda de envio ao contador. */
 export interface FiscalDispatchScheduleDto {
   /** Nome do contador/escritório destinatário. */
   accountant_name: string;
@@ -16221,19 +16033,14 @@ export interface FiscalDocumentsListDto {
   next_page_token: string;
 }
 
-/**
- * Corpo de fechamento/reabertura de período fiscal.
- *
- * tenant_id e member_id NUNCA estão aqui - injetados pelo gateway via
- * `RequestContext`. `organization_id` opcional refina o escopo.
- */
+/** Corpo de fechamento/reabertura de período fiscal. `organization_id` opcional refina o escopo. */
 export interface FiscalPeriodBody {
   /** Mês da competência (1-12). */
   month: number;
   /**
    * Organização dona (Snowflake decimal). Ausente = organização ativa da
    * requisição (`X-Organization-Id`). Não existe período da empresa toda:
-   * sem organização ativa o `pay` recusa (C16).
+   * sem organização ativa o `pay` recusa.
    */
   organization_id?: string | null;
   /** Ano da competência (ex.: 2026). */
@@ -16271,9 +16078,7 @@ export interface FiscalPeriodDto {
 /**
  * Lista paginada de períodos fiscais (envelope keyset).
  *
- * Forma canônica `{ items, next_page_token }`. Definido localmente neste
- * controller porque o DTO antigo em (`{ periods }`) ainda é o tipo
- * registrado no OpenAPI - ver nota de follow-up.
+ * Forma canônica `{ items, next_page_token }`.
  */
 export interface FiscalPeriodsListDto {
   /** Períodos fiscais da página (mais recentes primeiro). */
@@ -16282,7 +16087,7 @@ export interface FiscalPeriodsListDto {
   next_page_token: string;
 }
 
-/** Plano fiscal (DTO de resposta). */
+/** Plano fiscal. */
 export interface FiscalPlanDto {
   /** Plano vigente hoje. */
   active: boolean;
@@ -16554,11 +16359,7 @@ export interface FixedAssetUpdateBody {
 /** Tipo de uma conexão de banco anunciada pelo servidor: só documenta os valores, o fio é texto. */
 export type FleetConnectionEngine = "postgres" | "mysql" | "mariadb" | "sqlserver" | "oracle";
 
-/**
- * Resposta de `POST /v1/fleet/agent/handshake`, como o `fleet` a escreve.
- *
- * Só documenta o formato: o gateway repassa os bytes sem ler.
- */
+/** Resposta de `POST /v1/fleet/agent/handshake`, como o `fleet` a escreve. */
 export interface FleetHandshakeAcceptDto {
   /** Pública X25519 efêmera da frota (base64url). */
   eph: string;
@@ -16570,11 +16371,7 @@ export interface FleetHandshakeAcceptDto {
   sig: string;
 }
 
-/**
- * Resposta de `POST /v1/fleet/join`, como o `fleet` a escreve.
- *
- * Só documenta o formato: o gateway repassa os bytes sem ler.
- */
+/** Resposta de `POST /v1/fleet/join`, como o `fleet` a escreve. */
 export interface FleetJoinAcceptDto {
   /** Id, nome e camada do servidor, assinados pela frota e cifrados para a efêmera do agente (base64url). */
   ct: string;
@@ -17234,7 +17031,7 @@ export interface GrantDto {
  * Body de `POST /v1/roles/{role_id}/permissions`.
  *
  * Concede uma permissão RBAC+ABAC ao role. A combinação `(role_id, action)`
- * deve ser única - o backend rejeita duplicatas (ou substitui, dependendo da
+ * deve ser única - a API rejeita duplicatas (ou substitui, dependendo da
  * implementação).
  */
 export interface GrantPermissionBody {
@@ -17251,7 +17048,6 @@ export interface GrantPermissionBody {
    *
    * Exemplos: `{"amount_limit": 10000}`, `{"allowed_hours": "08-18"}`.
    * Ausente ou `null` = sem condições (permissão incondicional).
-   * Serializado para string JSON ao ser enviado ao backend.
    */
   conditions?: unknown;
   /**
@@ -17334,15 +17130,12 @@ export interface HandoffTicketDto {
 }
 
 /**
- * Resposta de health check individual (`GET /v1/healthz/gateway`, `GET /v1/healthz/iam`,
- * `GET /v1/healthz/pay` e as demais `GET /v1/healthz/{backend}`).
- *
  * O status HTTP acompanha o campo `status`: `200 OK` com `true` e
  * `503 Service Unavailable` com `false`. O corpo vem nos dois,
- * para o probe que só olha o código e para o painel que lê o nome do backend.
+ * para o probe que só olha o código e para o painel que lê o nome da API.
  */
 export interface HealthResponse {
-  /** Nome do backend verificado (`"gateway"`, `"auth"`, `"register"`, `"pay"`). */
+  /** Nome da API verificado (`"API"`, `"auth"`, `"register"`, `"pay"`). */
   backend: string;
   status: boolean;
 }
@@ -17553,11 +17346,11 @@ export interface HolderAccountDto {
   active: boolean;
   /** Id da empresa no adquirente. */
   customer_id: string;
-  /** Motivo da recusa do KYC (#0000032), separado de `status_reason`. */
+  /** Motivo da recusa do KYC, separado de `status_reason`. */
   kyc_reason: string | null;
   /** `pending`, `under_review`, `approved` ou `rejected`. */
   kyc_status: PayHolderKycStatus;
-  /** O que o adquirente ainda pede para abrir a conta (#0000032). */
+  /** O que o adquirente ainda pede para abrir a conta. */
   opening_missing: string[];
   /** Estado da abertura informado pelo adquirente. */
   opening_status: string | null;
@@ -18915,7 +18708,7 @@ export interface HrEmployeeDocument {
   employment_id: string;
   /** Validade (`AAAA-MM-DD`). `null` = não vence. */
   expires_at: string | null;
-  /** Arquivo (baixado pela rota de arquivos do gateway). */
+  /** Arquivo (baixado pela rota de arquivos da API). */
   file_id: string;
   /** Id (Snowflake). */
   id: string;
@@ -23570,7 +23363,7 @@ export type IamAddressType = "residential" | "commercial" | "billing" | "deliver
 
 /**
  * Tipo de endereço, como sai na leitura: só documenta os valores, o
- * fio é texto. `unspecified` sai quando o proto traz o valor zero.
+ * fio é texto.
  */
 export type IamAddressTypeOrUnspecified = "residential" | "commercial" | "billing" | "delivery" | "other" | "unspecified";
 
@@ -23600,11 +23393,10 @@ export type IamDomainCheckOutcome = "verified" | "already_verified" | "record_no
 
 /** Domínio próprio de login do tenant. */
 export interface IamDomainDto {
-  /** Última conversa com a borda sobre o certificado (RFC 3339). */
+  /** Última conversa com a API sobre o certificado (RFC 3339). */
   cert_checked_at: string | null;
   /**
-   * Motivo do certificado não estar ativo, como a borda informou (CAA,
-   * CNAME errado, provedor fora do ar). `null` quando ativo ou ainda sem
+   * `null` quando ativo ou ainda sem
    * pedido.
    */
   cert_error: string | null;
@@ -23693,8 +23485,7 @@ export interface IamDomainVerifyDto {
 
 /**
  * Critério que juntou um grupo de suspeita de duplicata: só
- * documenta os valores, o fio é texto. `unspecified` sai quando o proto traz
- * o valor zero.
+ * documenta os valores, o fio é texto.
  */
 export type IamDuplicateMatchKind = "document" | "email" | "unspecified";
 
@@ -24046,7 +23837,7 @@ export interface IamMyMembershipDto {
   member_id: string;
   /**
    * Ações efetivas (ex.: `member.read`). A interface usa para esconder
-   * controles; o backend revalida a cada operação.
+   * controles; a API revalida a cada operação.
    */
   permissions: string[];
   /**
@@ -24192,7 +23983,7 @@ export type IamPersonType = "individual" | "legal";
 
 /**
  * Tipo de pessoa, como sai na leitura: só documenta os valores, o
- * fio é texto. `unspecified` sai quando o proto traz o valor zero.
+ * fio é texto.
  */
 export type IamPersonTypeOrUnspecified = "individual" | "legal" | "unspecified";
 
@@ -24201,7 +23992,7 @@ export type IamPhoneType = "mobile" | "home" | "work";
 
 /**
  * Tipo de telefone, como sai na leitura: só documenta os valores, o
- * fio é texto. `unspecified` sai quando o proto traz o valor zero.
+ * fio é texto.
  */
 export type IamPhoneTypeOrUnspecified = "mobile" | "home" | "work" | "unspecified";
 
@@ -24210,7 +24001,7 @@ export type IamPixKeyType = "random" | "email" | "phone" | "document";
 
 /**
  * Tipo de chave Pix, como sai na leitura: só documenta os valores, o
- * fio é texto. `unspecified` sai quando o proto traz o valor zero.
+ * fio é texto.
  */
 export type IamPixKeyTypeOrUnspecified = "random" | "email" | "phone" | "document" | "unspecified";
 
@@ -24531,11 +24322,7 @@ export interface IdpBody {
   vault_id: string;
 }
 
-/**
- * Corpo de `POST /v1/fiscal/tax/ibpt/imports`.
- *
- * ⚠️ `Debug` manual: o arquivo não vai para log.
- */
+/** Corpo de `POST /v1/fiscal/tax/ibpt/imports`. */
 export interface ImportIbptTableBody {
   /**
    * O CSV como o IBPT publica (`TabelaIBPTaxSP26.2.C.csv`), em base64
@@ -24768,11 +24555,7 @@ export interface InstagramLoginDto {
   width: number;
 }
 
-/**
- * Uma ação da pessoa sobre a tela do navegador.
- *
- * ⚠️ `text` e `password` são a senha da conta: o `Debug` não mostra.
- */
+/** Uma ação da pessoa sobre a tela do navegador. */
 export interface InstagramLoginInputDto {
   /** Rolagem vertical, em pixels. */
   dy?: number | null;
@@ -24828,12 +24611,7 @@ export interface InstagramSessionsDto {
   items: InstagramSessionDto[];
 }
 
-/**
- * Configuração de um parcelamento.
- *
- * Os tetos são os do `pay` (`MAX_INSTALLMENTS` = 120): o gateway recusa
- * antes, na mesma forma da criação simples.
- */
+/** Configuração de um parcelamento. */
 export interface InstallmentConfigBody {
   /** Quantidade de parcelas (ignorado quando há overrides). */
   count: number;
@@ -25101,8 +24879,7 @@ export interface InteractionsPageDto {
  *
  * Atualiza os valores de encargos/desconto sem realizar a baixa. Os valores
  * são strings decimais. Desconto reduz o valor final;
- * juros e multa aumentam. O campo `amount` do título será recalculado pelo
- * backend como `original + interest + fine − discount`.
+ * juros e multa aumentam. O campo `amount` do título será recalculado pela API como `original + interest + fine − discount`.
  */
 export interface InterestFineBody {
   /**
@@ -26426,17 +26203,14 @@ export interface LocalServerSeqDto {
   /**
    * O que este hub sabe receber além do lote básico.
    * `store_note`: venda com NFC-e da loja e o item `nfce_contingency`. Sem
-   * ela a loja segura essas vendas na fila. `local_module`: a resposta
-   * traz `LocalServerSeqDto::local_module`; sem ela a loja
-   * não trava.
+   * ela a loja segura essas vendas na fila.
    */
   capabilities: string[];
   /** Uma por coleção que o hub sabe marcar; as outras a loja consulta sempre. */
   collections: LocalServerSeqItemDto[];
   /**
    * Commit que o hub roda (hex de 7 a 40). A loja só aceita
-   * atualização deste mesmo commit. Ausente quando o gateway não sabe: a
-   * loja recusa toda atualização.
+   * atualização deste mesmo commit.
    */
   hub_commit?: string | null;
   local_module?: LocalModuleDto | null;
@@ -26509,12 +26283,7 @@ export interface LocationStateListDto {
   states: LocationStateDto[];
 }
 
-/**
- * Request body for `POST /v1/auth/login`.
- *
- * `#[serde(deny_unknown_fields)]` is intentional: unknown fields cause a `400` rather than
- * silently being ignored, preventing client-side typos from going unnoticed.
- */
+/** Request body for `POST /v1/auth/login`. */
 export interface LoginBody {
   /**
    * Unique identifier for the user. Typically an e-mail address, but the exact format
@@ -26591,11 +26360,7 @@ export interface LoginPasswordResetSentDto {
 }
 
 /**
- * As quatro formas do `200` de `POST /v1/auth/login`.
- *
- * Union com discriminador `step` (posto na spec pelo
- * `StepDiscriminators` do; os campos `mfa_required` e
- * `tenant_choice_required` seguem para quem já ramifica por eles. Declarar só a variante de sessão,
+ * As quatro formas do `200` de `POST /v1/auth/login`. Declarar só a variante de sessão,
  * como a spec fazia até 04/09/2026, fazia o cliente gerado quebrar
  * exatamente no caminho de MFA.
  */
@@ -27631,7 +27396,7 @@ export interface MarketingCampaignCost {
 export interface MarketingCampaignCostBody {
   /** Reais, decimal em texto com ponto (`"1500.50"`). */
   amount: string;
-  /** A campanha paga (até 200 caracteres; o `garde` mede bytes, por isso 800). */
+  /** A campanha paga (até 200 caracteres). */
   name: string;
   /** Observação (até 1000 caracteres). */
   notes?: string;
@@ -30484,12 +30249,7 @@ export interface MarketingPairCoverage {
   city_ibge: string;
   /** Nome do município. */
   city_name: string;
-  /**
-   * Os três modos, do rápido ao profundo.
-   *
-   * Se a coleta já existe não sai na borda: todo pacote
-   * pago passa pela fila da coleta.
-   */
+  /** Os três modos, do rápido ao profundo. */
   modes: MarketingModeCoverage[];
   /** Nome do nicho. */
   niche_name: string;
@@ -32918,9 +32678,7 @@ export interface McpTokenForm {
  * Resposta de `GET /auth/me` - retorna o contexto completo da sessão autenticada.
  *
  * Útil para o cliente sincronizar seu estado local após login, verificar qual
- * tenant/organização está ativa e confirmar se MFA está satisfeito. Também
- * serve como smoke test de que o token está válido e o gateway está propagando
- * o `RequestContext` corretamente.
+ * tenant/organização está ativa e confirmar se MFA está satisfeito.
  */
 export interface MeResponse {
   /**
@@ -32940,7 +32698,7 @@ export interface MeResponse {
    * `null` quando o usuário não selecionou organização ou o tenant não usa orgs.
    */
   organization_id: string | null;
-  /** `true` quando a sessão é um acesso de suporte da Ferrazio. */
+  /** `true` quando a equipe da Ferrazio atende por esta sessão. */
   support_access: boolean;
   /**
    * Snowflake do tenant ao qual o usuário pertence, em texto decimal.
@@ -33153,7 +32911,7 @@ export interface MeetDevice {
   vp9: boolean;
 }
 
-/** O envelope do motor de mídia: opaco para a borda e para o serviço. */
+/** O envelope do motor de mídia: opaco para a API e para o serviço. */
 export interface MeetEnvelope {
   /** O motor: `mediasoup` ou `str0m` (o que o nó anunciou na conexão). */
   engine: CommunityMeetEngine;
@@ -33205,7 +32963,7 @@ export interface MeetHost {
 
 /** Um comando para o nó: uma chamada do `MediaNode`, fechada. */
 export interface MeetHostCommand {
-  /** O protobuf do pedido, em base64. */
+  /** O conteúdo binário do pedido, em base64. */
   body: string;
   /** O id do comando (volta na resposta). */
   id: string;
@@ -33246,7 +33004,7 @@ export interface MeetHostRegisterBody {
 
 /** A resposta de um comando: o corpo ou a recusa, um dos dois. */
 export interface MeetHostReplyBody {
-  /** O protobuf da resposta do método, em base64. */
+  /** O conteúdo binário da resposta do método, em base64. */
   body?: string | null;
   /** O `id` do comando. */
   command_id: string;
@@ -34082,10 +33840,6 @@ export interface MemberResolveUsersBody {
   /**
    * IDs Snowflake dos usuários a resolver em `{ user_id, person_id,
    * display_name }`. Escopados ao tenant da sessão. Vazio = lista vazia.
-   *
-   * Teto de 200: sem ele só o corpo de 1 MB freava o lote (~50 000
-   * ids num `= ANY($1)`), e a rota devolve `display_name`, um oráculo de
-   * enumeração de usuários do tenant.
    */
   user_ids?: string[];
 }
@@ -34191,10 +33945,7 @@ export interface MessageDto {
   /** Membro que pôs a nossa reação. `null` sem reação, ou posta sem membro. */
   our_reaction_member_id: string | null;
   /**
-   * `pending` | `accepted` | `rejected` | `unknown`.
-   *
-   * ⚠️ `unknown` é desfecho **legítimo e terminal**, não falha: um tempo
-   * esgotado na borda do provider pode ter entregue a mensagem. A tela não
+   * `pending` | `accepted` | `rejected` | `unknown`. A tela não
    * pode oferecer "tentar de novo" aqui, porque tentar manda duas vezes e
    * quem lê as duas é o cliente do nosso cliente.
    */
@@ -34800,7 +34551,7 @@ export interface NewEntryBody {
  * Linha individual de extrato bancário para importação.
  *
  * Cada linha representa uma movimentação bancária. `external_id` é usado
- * pelo backend como chave anti-duplicata - linhas com o mesmo `external_id`
+ * pela API como chave anti-duplicata - linhas com o mesmo `external_id`
  * para a mesma conta são puladas (contadas em `skipped`).
  */
 export interface NewStatementLineBody {
@@ -35049,11 +34800,7 @@ export interface NfeIpiReturn {
 }
 
 /**
- * Pedido da NF-e/NFC-e (`payload` de `POST /v1/fiscal/documents`).
- *
- * `emitter_address`, `municipality_code` e `destination` são opcionais na
- * borda: ausentes, o serviço os preenche pelo cadastro do emitente (o
- * destino compara a UF do emitente com a do destinatário). Presentes, valem
+ * Pedido da NF-e/NFC-e (`payload` de `POST /v1/fiscal/documents`). Presentes, valem
  * como vieram.
  */
 export interface NfeIssuePayload {
@@ -35481,7 +35228,7 @@ export interface NfseService {
   place_of_service: string;
 }
 
-/** Grupo `subst` da DPS. A chave de acesso da original é lida pelo backend. */
+/** Grupo `subst` da DPS. A chave de acesso da original é lida pela API. */
 export interface NfseSubstitutes {
   /** Id da NFS-e substituída. */
   invoice_id: string;
@@ -35737,9 +35484,8 @@ export interface OAuthInitiateResponse {
    */
   authorization_url: string;
   /**
-   * CSRF state token opaco gerado pelo gateway. Deve ser preservado no cliente
+   * Deve ser preservado no cliente
    * (cookie `SameSite=Strict` ou sessionStorage) e repassado ao `POST /auth/oauth/callback`.
-   * O gateway valida que o state recebido no callback é idêntico ao emitido aqui.
    */
   state: string;
 }
@@ -35989,7 +35735,7 @@ export interface OperationEntryDto {
 
 /**
  * Item da listagem de operações: a operação (achatada) + agregados de
- * exibição calculados no backend - a UI não reconstrói valor/pernas
+ * exibição calculados na API - a UI não reconstrói valor/pernas
  * varrendo extratos.
  */
 export type OperationListItemDto = FinancialOperationDto & {
@@ -36024,7 +35770,7 @@ export interface OperationTransactionDto {
 export interface OperationsListDto {
   /**
    * Operações (mais recentes primeiro), com agregados de exibição
-   * (valor movimentado, moeda, nº de pernas) calculados no backend.
+   * (valor movimentado, moeda, nº de pernas) calculados na API.
    */
   items: OperationListItemDto[];
   /** Cursor opaco da próxima página (`next_page_token`). Vazio = última página. */
@@ -36525,21 +36271,17 @@ export interface PasswordResetConfirmBody {
   /**
    * New plaintext password, transmitted exclusively over HTTPS/TLS. Minimum 8 chars
    * to enforce a basic length policy; maximum 1 024 chars to prevent DoS via the
-   * hashing routine. The gateway never stores or logs this value.
+   * hashing routine.
    */
   new_password: string;
   /**
    * Single-use recovery code authorizing MFA removal. Empty string when
-   * `remove_mfa` is `false`. Validated and consumed by `auth` - the gateway
-   * forwards it opaque and never stores or logs it. No garde constraint applies
-   * (`#[garde(skip)]`) because the backend owns the validation.
+   * `remove_mfa` is `false`.
    */
   recovery_code?: string;
   /**
    * When `true`, the reset also disables MFA on the account - used when the user
-   * lost access to their authenticator. Defaults to `false` when absent. The
-   * backend (`auth`) only honors removal if `recovery_code` is valid, so no
-   * garde constraint applies here (`#[garde(skip)]`).
+   * lost access to their authenticator. Defaults to `false` when absent.
    */
   remove_mfa?: boolean;
   /**
@@ -36555,15 +36297,9 @@ export interface PasswordResetConfirmBody {
  *
  *  Phase 3: `tenant_id` was removed. The tenant context is now derived
  * internally by `iam` from the email address - clients never need to supply it.
- * This simplification prevents tenant enumeration (a client cannot probe which emails
- * belong to which tenants) and removes a common source of integration bugs.
  */
 export interface PasswordResetRequestBody {
-  /**
-   * Email address of the user requesting the reset. Must be a syntactically valid
-   * email address (garde `email` validator). The existence of the email in the system
-   * is never disclosed to the caller - see the handler's anti-enumeration note.
-   */
+  /** Email address of the user requesting the reset. */
   email: string;
 }
 
@@ -36898,13 +36634,7 @@ export interface PayPublicCheckoutBody {
    */
   answers?: Record<string, unknown> | null;
   card?: CheckoutCardBody | null;
-  /**
-   * Cupom digitado. Vazio e ausente são a mesma coisa.
-   *
-   * ⚠️ O que entra é o **código**, jamais o desconto: quanto ele abate é
-   * resposta do motor da, e aceitar um valor aqui seria deixar quem
-   * paga escolher o preço - exatamente o que a `D7` proíbe.
-   */
+  /** Cupom digitado. Vazio e ausente são a mesma coisa. */
   coupon_code?: string;
   /**
    * Criptomoeda escolhida (`XMR`...), obrigatória quando `method` é
@@ -37151,11 +36881,6 @@ export interface PayerAddressBody {
  * de que nada vindo do caller anônimo decide coisa alguma. Ele não escolhe
  * valor, moeda, carteira nem destino: escolhe quem ele é, para o instrumento
  * sair no nome certo.
- *
- * ⚠️ Numa cesta **nominal** é ignorado pelo serviço, e a razão é a invariante
- * `CH7` da ("cria, NUNCA atualiza"): aceitar cadastro de quem só tem
- * o token, numa cesta que já tem dono, deixaria qualquer um com o link
- * reescrever cadastro alheio.
  */
 export interface PayerRegistrationBody {
   /** Cidade. */
@@ -37169,8 +36894,7 @@ export interface PayerRegistrationBody {
    *
    * ⚠️ Vazio é aceito aqui pelo motivo do `name`. E há um caso em que
    * **precisa** ser: a ficha montável do lojista não é obrigada a pedir
-   * documento, e uma cesta nominal ignora o cadastro digitado inteiro
-   * (`CH7`). Exigir documento no corpo recusaria, no schema, uma cobrança
+   * documento, e uma cesta nominal ignora o cadastro digitado inteiro. Exigir documento no corpo recusaria, no schema, uma cobrança
    * que o serviço emitiria sem ele.
    */
   document?: string;
@@ -37186,11 +36910,7 @@ export interface PayerRegistrationBody {
    *
    * ⚠️ **Vazio é aceito AQUI, e a exigência é do serviço.** Ela existe: sem
    * nome não sai cobrança nenhuma. Mas quem cobra é `missing_for`, que
-   * recusa com `payer_data_missing` e **nomeia** o campo em `details`. Uma
-   * segunda exigência neste struct devolveria
-   * `{"error":"payer.name: length is lower than 1"}`, sem `code` e sem
-   * `details`: a página não teria como traduzir a frase nem em que caixa
-   * pousar o foco, e a pessoa leria "não deu" sem saber o que digitar.
+   * recusa com `payer_data_missing` e **nomeia** o campo em `details`.
    * Mesmo raciocínio do corpo do `lead`, que já nasceu assim.
    */
   name?: string;
@@ -37210,7 +36930,7 @@ export interface PayerRegistrationBody {
   zip_code?: string;
 }
 
-/** Condição de pagamento (DTO de resposta). */
+/** Condição de pagamento. */
 export interface PaymentConditionDto {
   /** `true` se a condição está ativa. */
   active: boolean;
@@ -37238,7 +36958,7 @@ export interface PaymentConditionInstallmentBody {
   percent: string;
 }
 
-/** Parcela de uma Condição de pagamento (DTO de resposta). */
+/** Parcela de uma Condição de pagamento. */
 export interface PaymentConditionInstallmentDto {
   /** Offset em dias a partir da emissão (`d+N`). */
   day_offset: number;
@@ -37749,7 +37469,7 @@ export interface PersonIndividualBody {
   /**
    * Nome social da pessoa (nome pelo qual é reconhecida socialmente).
    *
-   * Opcional. Quando ausente ou `null`, o backend preserva o valor anterior
+   * Opcional. Quando ausente ou `null`, a API preserva o valor anterior
    * (no upsert) ou armazena string vazia (na criação inicial).
    */
   social_name?: string | null;
@@ -38035,7 +37755,7 @@ export interface PersonPixKeyRecordDto {
   pix_key_value: string;
 }
 
-/** DTO de resposta (compartilhado entre GET e PUT). */
+/** Resposta (compartilhado entre GET e PUT). */
 export interface PersonSettingsDto {
   /** `true` = recusar criar pessoa com documento já cadastrado no escopo. */
   require_unique_document: boolean;
@@ -38133,7 +37853,7 @@ export interface PhoneAddBody {
    */
   country_code: string;
   /**
-   * Indica se este é o telefone principal da pessoa. Se `true`, o backend
+   * Indica se este é o telefone principal da pessoa. Se `true`, a API
    * pode rebaixar outro telefone que estava marcado como principal.
    */
   is_main: boolean;
@@ -38164,7 +37884,7 @@ export interface PhoneUpdateBody {
   /** Novo código de discagem do país sem o sinal `+` (ex.: `"55"`). */
   country_code: string;
   /**
-   * Define se este passa a ser o telefone principal. Se `true`, o backend
+   * Define se este passa a ser o telefone principal. Se `true`, a API
    * pode rebaixar o anterior.
    */
   is_main: boolean;
@@ -38307,10 +38027,7 @@ export interface PlanPolicyDto {
   updated_at: string | null;
 }
 
-/**
- * A aprovação de um plano da I.A. Sem `Debug`: o código não pode aparecer em
- * registro nenhum.
- */
+/** A aprovação de um plano da I.A. */
 export interface PlanProofBody {
   /**
    * Código de 6 dígitos do aplicativo autenticador. Sem ele, a prova vale
@@ -38701,15 +38418,9 @@ export interface PortalSubscriptionRemindersBody {
   remind_whatsapp?: boolean | null;
 }
 
-/** O pedido de bilhete, como o **backend** do lojista o manda. */
+/** O pedido de bilhete, como o servidor do lojista o manda. */
 export interface PortalTicketBody {
-  /**
-   * A pessoa cujo portal se quer abrir (Snowflake do `iam`).
-   *
-   * 🚨 Validada contra o tenant da credencial (ameaça `T5`): sem isso, um
-   * lojista pediria o bilhete de uma pessoa de outro tenant e abriria o
-   * portal dela.
-   */
+  /** A pessoa cujo portal se quer abrir (Snowflake do `iam`). */
   person_id: string;
   /**
    * Para onde o portal devolve a pessoa ao terminar.
@@ -38730,7 +38441,7 @@ export interface PortalTicketBody {
   scope: string;
 }
 
-/** O bilhete recém-emitido, como o backend do lojista o recebe. */
+/** O bilhete recém-emitido, como a API do lojista o recebe. */
 export interface PortalTicketDto {
   /** Quando ele deixa de valer (RFC3339). */
   expires_at: string;
@@ -38874,7 +38585,7 @@ export interface PostInventoryBody {
  */
 export interface PostMovementBody {
   /**
-   * **Posição** dentro do depósito (F12). Ausente na entrada faz a
+   * **Posição** dentro do depósito. Ausente na entrada faz a
    * mercadoria cair em `NAO-ENDERECADO`; ausente na saída faz o galpão ser
    * percorrido na ordem de rota.
    *
@@ -38926,7 +38637,7 @@ export interface PostMovementBody {
    * é recusado, nunca arredondado em silêncio.
    */
   quantity: string;
-  /** Obrigatório em produto que rastreia série. Uma peça por movimento (E9). */
+  /** Obrigatório em produto que rastreia série. Uma peça por movimento. */
   serials?: string[];
   /**
    * Só faz sentido na ENTRADA. Na saída o custo é **derivado** das camadas
@@ -38946,11 +38657,7 @@ export interface PostMovementBody {
  * Corpo de criação de operação financeira (lançamento no ledger).
  *
  * Cada operação contém ≥ 1 transação, cada transação ≥ 2 entradas (lançamentos
- * de dupla entrada) que somam zero na moeda. O backend valida esse invariante
- * contábil e rejeita com `INVALID_ARGUMENT` se não somarem zero.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`.
+ * de dupla entrada) que somam zero na moeda.
  */
 export interface PostOperationBody {
   /**
@@ -39059,13 +38766,7 @@ export interface PostTransformationBody {
   occurred_at?: string | null;
 }
 
-/**
- * O desafio de prova de trabalho emitido.
- *
- * ⚠️ **A emissão não lê token nem chave pública**, e por isso nada aqui fala
- * da cesta: fosse ela a ler o token, a rota mais barata do serviço viraria o
- * melhor oráculo de "essa cesta existe?" ( `CH2`).
- */
+/** O desafio de prova de trabalho emitido. */
 export interface PowChallengeDto {
   /**
    * Quantos bits zero o digest precisa ter no começo.
@@ -39083,8 +38784,6 @@ export interface PowChallengeDto {
 }
 
 /**
- * A prova de trabalho que acompanha cada escrita da borda anônima.
- *
  * 🚨 **É obrigatória, e a ausência recusa igual à prova errada** (`code`:
  * `bot_check_failed`). Se "sem prova" tivesse resposta própria, o robô saberia
  * exatamente qual campo omitir para descobrir o resto.
@@ -39094,8 +38793,7 @@ export interface PowChallengeDto {
  *
  * ⚠️ **O campo é opcional no SCHEMA de propósito**, e não porque a prova seja
  * dispensável: corpo sem `pow` precisa chegar ao serviço e voltar com a MESMA
- * recusa da prova errada. Se a borda o exigisse, "faltou o campo" teria envelope
- * próprio, e o robô saberia distinguir "não mandei prova" de "errei a conta".
+ * recusa da prova errada.
  */
 export interface PowSolutionBody {
   /** O identificador do desafio, como ele saiu na emissão. */
@@ -39122,9 +38820,7 @@ export interface PreferenceDto {
  * Documento de preferências do usuário.
  *
  * Traz um item por tipo de evento que **esta pessoa já recebeu** no sininho,
- * mais o que ela já silenciou - não o catálogo inteiro. Não é uma coleção
- * paginada: ela é limitada pelo catálogo, que é constante de compilação (ver o
- * comentário no `notify.proto`).
+ * mais o que ela já silenciou - não o catálogo inteiro.
  */
 export interface PreferencesDto {
   /**
@@ -39205,11 +38901,11 @@ export interface PreviewTaxesBody {
 /** Corpo de pré-visualização (rascunho ad-hoc, não persiste). */
 export interface PreviewTemplateBody {
   /**
-   * Corpo HTML (MiniJinja), já com o CSS aplicado quando o editor o
+   * Corpo HTML (Jinja), já com o CSS aplicado quando o editor o
    * preparou (teto como na criação).
    */
   html_template?: string;
-  /** Assunto (MiniJinja). */
+  /** Assunto (Jinja). */
   subject_template?: string;
   /** Corpo texto alternativo (opcional). */
   text_template?: string;
@@ -39231,9 +38927,7 @@ export interface PriceStepBody {
 /**
  * O andamento de um pedido, para a pessoa que pediu.
  *
- * ⚠️ **Não** carrega o `meta_user_id` nem a contagem de conexões. A página é
- * pública: devolver o id da pessoa na Meta faria do código um oráculo sobre
- * quem pediu exclusão de dados.
+ * ⚠️ **Não** carrega o `meta_user_id` nem a contagem de conexões.
  */
 export interface PrivacyRequestStatusDto {
   /** Quando foi concluído. */
@@ -40094,8 +39788,7 @@ export interface ProvenanceEntryDto {
 /**
  * Lista paginada de moedas operáveis (envelope keyset).
  *
- * Contrato canônico de coleção `{ items, next_page_token }`. Substitui o DTO
- * legado homônimo (campo `currencies`, sem cursor) que vivia em.
+ * Contrato canônico de coleção `{ items, next_page_token }`.
  */
 export interface ProviderCurrenciesListDto {
   /** Moedas habilitadas na página. */
@@ -40133,8 +39826,7 @@ export interface ProviderDto {
 /**
  * Lista paginada de adquirentes (envelope keyset).
  *
- * Contrato canônico de coleção `{ items, next_page_token }`. Substitui o DTO
- * legado homônimo (campo `providers`, sem cursor) que vivia em.
+ * Contrato canônico de coleção `{ items, next_page_token }`.
  */
 export interface ProvidersListDto {
   /** Adquirentes da página. */
@@ -40187,7 +39879,7 @@ export interface PublicCardIntentDto {
 /**
  * Uma oferta extra que o pagador pode marcar, como ele a vê.
  *
- * ⚠️ A `position` **não** é identificador interno (`CH4`): é a ordem da linha
+ * ⚠️ A `position` **não** é identificador interno: é a ordem da linha
  * dentro desta cesta, não serve fora dela e não diz nada sobre nenhuma outra.
  * É ela que volta em `accepted_bumps` ao pagar.
  */
@@ -40250,10 +39942,7 @@ export interface PublicCheckoutCryptoDto {
  * A vista pública da cesta: a resposta das **duas** rotas anônimas.
  *
  * ⚠️ Não há id de cesta, de título, de tenant, de carteira, de plano nem de
- * cobrança, e não há nome, documento, endereço ou cartão de ninguém. Essa
- * ausência é o contrato (`CH1` e `CH4`), não um esquecimento: cada
- * identificador interno a mais numa página sem sessão é superfície de
- * enumeração, e cada dado pessoal a mais é o oráculo que a recusa.
+ * cobrança, e não há nome, documento, endereço ou cartão de ninguém.
  */
 export interface PublicCheckoutDto {
   /**
@@ -40312,7 +40001,7 @@ export interface PublicCheckoutDto {
    * campos e regras. Ausente = o lojista não montou formulário, e a tela
    * desenha a ficha (`payer_form`).
    *
-   * ⚠️ São as PERGUNTAS, nunca as respostas (`CH1`).
+   * ⚠️ São as PERGUNTAS, nunca as respostas.
    */
   form: Record<string, unknown> | null;
   instrument: PublicCheckoutInstrumentDto | null;
@@ -40341,19 +40030,14 @@ export interface PublicCheckoutDto {
   /**
    * A **ficha**: o que esta cesta pergunta, na ordem de exibição.
    *
-   * ⚠️ Não é dado pessoal (`CH1`): é a lista de PERGUNTAS, nunca as
+   * ⚠️ Não é dado pessoal: é a lista de PERGUNTAS, nunca as
    * respostas. É ela que faz a tela desenhar exatamente o que o pagamento vai
    * exigir, em vez de um formulário decidido no deploy do front.
    */
   payer_form: CheckoutFormFieldDto[];
   /** Valor de cada ciclo do plano (decimal em texto; vazio = nenhum). */
   plan_amount: DecimalTextOrEmpty;
-  /**
-   * Nome do plano assinado junto (vazio = nenhum).
-   *
-   * É o **nome**, jamais o id: identificador interno não atravessa a borda
-   * anônima, e o nome é o que a pessoa precisa ler para saber o que assina.
-   */
+  /** Nome do plano assinado junto (vazio = nenhum). */
   plan_name: string;
   recurrence: PublicRecurrenceDto | null;
   /**
@@ -40421,11 +40105,7 @@ export interface PublicCheckoutItemDto {
   list_price: DecimalTextOrEmpty;
   /**
    * O que o pagador recebe nesta linha: `physical`, `digital`,
-   * `service` ou `unspecified`.
-   *
-   * ⚠️ **Não é dado pessoal nem identificador** (`CH1`, `CH4`): é a palavra
-   * que o lojista escreveu, e é o que deixa a página marcar o que será
-   * entregue. `unspecified` é linha sem afirmação, e a tela não desenha ícone
+   * `service` ou `unspecified`. `unspecified` é linha sem afirmação, e a tela não desenha ícone
    * nenhum nela.
    */
   nature: CheckoutItemNature;
@@ -40530,7 +40210,7 @@ export interface PublicMeeting {
  *
  * 🚨 Ausente na leitura anônima sempre, inclusive quando a cesta é nominal e o
  * cadastro existe inteiro: devolvê-lo mascarado já seria devolver, porque
- * confirmaria que aquele token tem cadastro por trás (`CH1`).
+ * confirmaria que aquele token tem cadastro por trás.
  */
 export interface PublicPayerDto {
   /** Cidade. */
@@ -40562,9 +40242,7 @@ export interface PublicPayerDto {
 /**
  * A vista pública do link: a resposta das **duas** rotas anônimas.
  *
- * Não há id de link, de título, de tenant, de carteira nem de cobrança. Essa
- * ausência é o contrato, não um esquecimento: cada identificador interno a
- * mais numa página sem sessão é superfície de enumeração.
+ * Não há id de link, de título, de tenant, de carteira nem de cobrança.
  */
 export interface PublicPaymentLinkDto {
   /** Métodos que o pagador pode escolher (vazio quando já está pago). */
@@ -40608,10 +40286,7 @@ export interface PublicPaymentLinkDto {
 }
 
 /**
- * O que a assinatura cobra hoje e o que ela passa a cobrar.
- *
- * ⚠️ Nada aqui é calculado pelo gateway nem pelo checkout: a conta do primeiro
- * ciclo é da e mora no `pay`. Este bloco existe para a página
+ * O que a assinatura cobra hoje e o que ela passa a cobrar. Este bloco existe para a página
  * poder ESCREVER a frase "hoje R$ X, e a partir de DD/MM R$ Y por mês".
  */
 export interface PublicRecurrenceDto {
@@ -40656,11 +40331,7 @@ export interface PublicShippingDto {
 }
 
 /**
- * A publicação do endereço de pagamento de uma venda.
- *
- * ⚠️ **Não há lista de linhas nem valor**: o que vai na cesta sai do documento
- * (invariante `V1`), e um total escolhido pelo cliente da API seria uma segunda
- * regra de preço, escrita fora do módulo de vendas. O que se escolhe aqui é
+ * A publicação do endereço de pagamento de uma venda. O que se escolhe aqui é
  * como o endereço se comporta: para onde o dinheiro vai, por quanto tempo o
  * link vale e se a mercadoria fica presa enquanto ele vive.
  */
@@ -40727,7 +40398,7 @@ export interface PublishableKeyCreatedDto {
   publishable_key: string;
 }
 
-/** Uma chave publicável, como a borda a mostra. */
+/** Uma chave publicável, como a API a mostra. */
 export interface PublishableKeyDto {
   /** RFC3339: criação. */
   created_at: string;
@@ -41373,7 +41044,7 @@ export interface RecipientAddressBody {
 
 /**
  * Conta bancária de liquidação do recipient - deve ser do MESMO CPF/CNPJ do
- * beneficiário (trava anti-fraude do PSP; o backend rejeita divergência).
+ * beneficiário (trava anti-fraude do PSP; a API rejeita divergência).
  */
 export interface RecipientBankAccountBody {
   /** Dígito da conta. */
@@ -41948,7 +41619,7 @@ export interface RefundChargeBody {
 /**
  * Corpo de estorno (devolução) de Conta a Receber.
  *
- * Só permitido quando o título está em status `paid`. Sem `amount` o backend
+ * Só permitido quando o título está em status `paid`. Sem `amount` a API
  * cria uma `FinancialOperation` de estorno invertendo os lançamentos da baixa
  * e o título transita para `refunded`. Com `amount` menor que o saldo ainda
  * estornável, posta um estorno proporcional e o título segue em `paid`.
@@ -42051,12 +41722,7 @@ export interface RegisterDomainBody {
 
 /** Body de `POST /v1/iam/domains`. */
 export interface RegisterIamDomainBody {
-  /**
-   * Hostname a cadastrar, ex.: `hub.acme.com.br`.
-   *
-   * A forma (rótulos, sufixo, domínio da própria plataforma) é regra do
-   * `iam` (`DomainName::parse`); aqui só o teto de tamanho de um nome DNS.
-   */
+  /** Hostname a cadastrar, ex.: `hub.acme.com.br`. */
   domain: string;
 }
 
@@ -42092,10 +41758,6 @@ export interface RegisterPushDeviceBody {
 
 /**
  * Corpo de cadastro de recipient (onboarding no PSP).
- *
- * Carrega os campos dos **dois modelos de KYC** porque quem
- * decide qual vale é o `pay`, pelo adquirente escolhido - o gateway não tem
- * regra de negócio e não conhece adquirente.
  *
  * | Modelo | Quem tem | O que mandar |
  * |---|---|---|
@@ -42202,7 +41864,7 @@ export interface RelocateBody {
   from_bin_id: string;
   /** Lote, quando a variante o rastreia. */
   lot_id?: string | null;
-  /** Quantidade, na unidade base. A origem tem de cobrir (**E14**). */
+  /** Quantidade, na unidade base. A origem tem de cobrir. */
   quantity: string;
   /**
    * Posição para onde vai. ⚠️ Precisa estar **desbloqueada**; a origem não,
@@ -42475,10 +42137,7 @@ export interface ReportPreviewDto {
 }
 
 /**
- * Forma do resultado em JSON (`format=json`): o envelope que o worker grava.
- *
- * Só documenta: o gateway repassa o arquivo em pedaços sem desserializar
- * (`reports_contracts`::ReportEnvelope` é a fonte). Campo novo entra no
+ * Forma do resultado em JSON (`format=json`): o envelope que o worker grava. Campo novo entra no
  * envelope antes de entrar aqui, e `schema_version` sobe quando a forma muda.
  */
 export interface ReportResultDto {
@@ -42843,12 +42502,7 @@ export interface ReserveStockBody {
   warehouse_code?: string | null;
 }
 
-/**
- * Corpo de resolução de Fluxo de Aprovação aplicável.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`.
- */
+/** Corpo de resolução de Fluxo de Aprovação aplicável. */
 export interface ResolveApprovalFlowBody {
   /** Valor do título (decimal string; aplica o piso `min_amount`). */
   amount: string;
@@ -42944,7 +42598,7 @@ export interface ReturnSecretRotatedDto {
   /** Quando girou (RFC3339). */
   rotated_at: string;
   /**
-   * `rs_` + 64 hex. Guardar no backend do integrador: é a chave do
+   * `rs_` + 64 hex. Guardar na API do integrador: é a chave do
    * HMAC-SHA256 de `sig`. O anterior deixa de valer na hora.
    */
   secret: string;
@@ -42979,8 +42633,7 @@ export interface ReverseBody {
  * Corpo do estorno de operação financeira.
  *
  * O estorno cria uma nova `FinancialOperation` com entradas invertidas em
- * relação à operação original. A operação original deve estar em status
- * `success`; o backend rejeita com `FAILED_PRECONDITION` (412) caso contrário.
+ * relação à operação original.
  */
 export interface ReverseOperationBody {
   /** Justificativa ou descrição do estorno para auditoria. */
@@ -43057,15 +42710,10 @@ export interface RiskAcceptanceDto {
   terms_version: string;
 }
 
-/** Alçada de pagamento de um cargo (DTO de resposta). */
+/** Alçada de pagamento de um cargo. */
 export interface RolePaymentLimitDto {
   max_amount: DecimalText | null;
-  /**
-   * Organização dona da alçada (Snowflake decimal); vazio = empresa toda.
-   *
-   * MA20 - sem isto, duas organizações irmãs com um cargo "Owner" cada
-   * rendiam duas linhas idênticas e indistinguíveis na tela de alçadas.
-   */
+  /** Organização dona da alçada (Snowflake decimal); vazio = empresa toda. */
   organization_id: string;
   /** Cargo no `iam` (Snowflake decimal). */
   role_id: string;
@@ -43146,10 +42794,7 @@ export interface RunnerHostDto {
    * se vê; quem encerra é o suporte.
    */
   dedicated: boolean;
-  /**
-   * Começo da impressão digital da chave, para conferir com o que o
-   * `fz-fleet.sh status` mostra na máquina.
-   */
+  /** Começo da impressão digital da chave, para conferir com o que aparece na máquina. */
   fingerprint: string;
   /** Id do servidor (snowflake como string). */
   id: string;
@@ -43756,8 +43401,6 @@ export type SalesCouponTrialStacking = "add" | "max";
 export type SalesCreditDestination = "voucher" | "cash";
 
 /**
- * O comprador como o provider o entregou (decisão D4 do marketplace).
- *
  * É **retrato**, não cadastro: o que o documento impresso e a nota consomem
  * enquanto a pessoa no `iam` não existe. Só `name` é obrigatório.
  */
@@ -44182,11 +43825,7 @@ export interface SalesOrderCommissionListDto {
   order_id: string;
 }
 
-/**
- * O documento comercial. **Não existe campo de valor pago** (invariante V5): o
- * pedido aponta para os títulos, nunca guarda uma segunda cópia do
- * dinheiro.
- */
+/** O documento comercial. */
 export interface SalesOrderDto {
   /** Motivo do cancelamento; `null` se não foi cancelado. */
   cancel_reason: string | null;
@@ -44368,11 +44007,7 @@ export interface SalesOrderFiscalDocumentListDto {
   items: SalesOrderFiscalDocumentDto[];
 }
 
-/**
- * Uma linha do documento. `unit_price`, `sku` e `description` são **cópias
- * congeladas** no instante em que a linha nasce (invariante V1): sem elas,
- * reajustar a tabela amanhã mudaria o orçamento que o cliente recebeu ontem.
- */
+/** Uma linha do documento. */
 export interface SalesOrderItemDto {
   /** Descrição. */
   description: string;
@@ -44407,7 +44042,7 @@ export interface SalesOrderItemDto {
 }
 
 /**
- * Um complemento escolhido numa linha ("borda de catupiry"). Nome, grupo e
+ * Nome, grupo e
  * preço são cópias congeladas com a venda.
  */
 export interface SalesOrderItemOptionDto {
@@ -45140,7 +44775,7 @@ export interface SaveStandardTemplateVersionBody {
   activate?: boolean;
   /** HTML como escrito no editor (opcional, só para a edição). */
   html_source?: string | null;
-  /** HTML (MiniJinja), o que é enviado. */
+  /** HTML (Jinja), o que é enviado. */
   html_template: string;
   /** Nome legível. */
   name: string;
@@ -45151,7 +44786,7 @@ export interface SaveStandardTemplateVersionBody {
    * o padrão da chave.
    */
   sender_key?: string | null;
-  /** Assunto (MiniJinja). */
+  /** Assunto (Jinja). */
   subject_template: string;
   /** Texto alternativo (opcional). */
   text_template?: string | null;
@@ -45181,14 +44816,7 @@ export interface SavedCardActionBody {
   organization_id?: string | null;
 }
 
-/**
- * Cartão salvo, como o cliente o vê.
- *
- * ⚠️ Os identificadores do adquirente (`cus_…`/`pm_…`) e a autorização inicial
- * não estão aqui de propósito: o cliente não tem o que fazer com eles, e cada
- * identificador a mais na resposta é superfície de ataque sobre a credencial de
- * outra pessoa.
- */
+/** Cartão salvo, como o cliente o vê. */
 export interface SavedCardDto {
   /** Bandeira (vazio = não reportada pelo adquirente). */
   brand: string;
@@ -45342,12 +44970,7 @@ export interface ScheduleMailOutgoingBody {
   send_at?: string | null;
 }
 
-/**
- * Visão geral de segurança da conta (`GET /v1/auth/mfa`).
- *
- * E-mail e telefone já vêm **mascarados** do `iam`: o gateway nunca expõe o
- * valor completo.
- */
+/** Visão geral de segurança da conta (`GET /v1/auth/mfa`). */
 export interface SecurityOverviewResponse {
   /** E-mail principal mascarado (vazio se não houver). */
   main_email_masked: string;
@@ -45615,7 +45238,7 @@ export interface SendTestResultDto {
 }
 
 /**
- * Configuração de remetente resolvida para o escopo (DTO de resposta).
+ * Configuração de remetente resolvida para o escopo.
  *
  * `provider` diz por onde sai: os campos de SMTP (`host` a `has_password`)
  * valem para `smtp`, os de Mailgun (`mailgun_*`, `has_api_key`) para
@@ -45880,7 +45503,7 @@ export interface SetAccountingBody {
   /** Conta de perda: a contrapartida da baixa por quebra, vencimento ou furto. */
   loss_account_id?: string | null;
   /**
-   * Contrapartida da **devolução ao fornecedor** (F16).
+   * Contrapartida da **devolução ao fornecedor**.
    * **Opcional** pela mesma razão da `interco`: nenhuma das cinco servia
    * (CMV diria vendida, perda diria perdida, ajuste diria erro de contagem),
    * e exigi-la faria a ponte contábil parar de funcionar para quem já a
@@ -45903,7 +45526,7 @@ export interface SetAcquirerPinBody {
   provider_id: string;
 }
 
-/** Corpo da política de custo de aquisição do tenant (F14). */
+/** Corpo da política de custo de aquisição do tenant. */
 export interface SetAcquisitionBody {
   default_expense_allocation?: StockExpenseAllocation | null;
   tax_credit_mode?: StockTaxCreditMode | null;
@@ -46204,8 +45827,7 @@ export interface SetFiscalPeriodPolicyBody {
    * Prazo máximo de manutenção pós-fechamento em dias. `0` = sem janela.
    *
    * O limite (`0..=366`) é **regra de negócio** e mora no domínio do `iam`
-   * (`MAX_MAINTENANCE_DAYS_LIMIT`). O gateway não duplica esse bound: valores fora da faixa retornam `INVALID_ARGUMENT` do `iam`,
-   * que `status_to_response` mapeia para 4xx.
+   * (`MAX_MAINTENANCE_DAYS_LIMIT`).
    */
   max_maintenance_days: number;
   /** Escopo opcional por organização. Vazio/omitido = escopo tenant. */
@@ -46373,7 +45995,7 @@ export interface SetProductAttributesBody {
 }
 
 /**
- * Corpo da despesa acessória informada **no total da nota** (F14).
+ * Corpo da despesa acessória informada **no total da nota**.
  *
  * É o caminho de quem tem o frete no cabeçalho da NF-e e não por item: o total
  * fica aqui e o rateio o distribui na efetivação.
@@ -46393,7 +46015,7 @@ export interface SetReceiptExpensesBody {
 }
 
 /**
- * Corpo da política de reposição (F13).
+ * Corpo da política de reposição.
  *
  * ⚠️ **Ausente e vazio são coisas diferentes** em todo campo nulável: ausente
  * é "não mexe", string vazia é "apaga". Sem a distinção, salvar pela tela do
@@ -46453,9 +46075,6 @@ export interface SetRolePaymentLimitBody {
  * `smtp` (ou ausente) valem `host`, `port`, `username`, `password` e `tls`;
  * com `mailgun`, `mailgun_domain`, `mailgun_region` e `api_key`. Os campos
  * do outro provedor são ignorados e a linha os grava vazios.
- *
- * O `Debug` é escrito à mão e nunca mostra `password` nem `api_key`
- * : um `?body` num `tracing` futuro não vaza o segredo.
  */
 export interface SetSenderConfigBody {
   /**
@@ -46526,8 +46145,7 @@ export interface SetSubscriptionPaymentMethodBody {
    * Cartão salvo que passa a pagar (Snowflake decimal), só em `card`.
    *
    * Ausente mantém o cartão que a assinatura já tem. Tem de estar `active`
-   * e ser do mesmo pagador; em `pix` ou `boleto` informá-lo é recusa. Quem
-   * valida é o `pay`: o gateway não conhece o dono do cartão.
+   * e ser do mesmo pagador; em `pix` ou `boleto` informá-lo é recusa.
    */
   saved_card_id?: string | null;
 }
@@ -46603,7 +46221,6 @@ export interface SettlePayableBody {
  * A baixa cria uma `FinancialOperation` no ledger: crédito na
  * `destination_wallet` e débito na `source_wallet`. Pagamentos parciais são
  * suportados - o título transita para `partial` até quitar o `amount` total.
- * tenant_id é injetado pelo gateway via `RequestContext`.
  */
 export interface SettleReceivableBody {
   /** Valor pago na baixa como string decimal. */
@@ -46769,7 +46386,7 @@ export type ShippingCarrierStatus = "not_connected" | "active" | "reauth_require
 /**
  * Uma opção de frete: o que a cotação oferece e o que a escolha congela.
  *
- * ⚠️ O `id` **não é identificador interno** (`CH4`): é o que a própria página
+ * ⚠️ O `id` **não é identificador interno**: é o que a própria página
  * devolve no passo seguinte, não serve fora desta cotação, e a cotação morre no
  * prazo dela.
  */
@@ -47388,8 +47005,7 @@ export interface SignEventDto {
    * `created`, `sent`, `invite_sent`, `viewed`, `otp_sent`, `otp_failed`,
    * `passkey_requested`, `icp_prepared`, `cpf_failed`, `marks_accepted`,
    * `signed`, `declined`, `expired`, `cancelled`, `completed`, `sealed`,
-   * `anchored`, `copy_reissued` ou `copy_requested` (os 19 do
-   * `EventKind::as_str` do serviço).
+   * `anchored`, `copy_reissued` ou `copy_requested`.
    */
   kind: SignEventKind;
   /** Quando aconteceu (RFC 3339). */
@@ -48960,7 +48576,7 @@ export interface SimplesMonthRevenueDto {
   month: string;
 }
 
-/** Faixa + alíquota efetiva do Simples Nacional (DTO de resposta). */
+/** Faixa + alíquota efetiva do Simples Nacional. */
 export interface SimplesRateDto {
   /** Anexo usado (`i`..`v`). */
   anexo: PaySimplesAnexo;
@@ -49038,7 +48654,7 @@ export interface SimplesWatchDto {
 export interface SimulateOutcomeRequest {
   /**
    * Desfecho pretendido: `failed` (recusada) ou `expired` (venceu sem
-   * pagamento). Validado no backend - conjunto fechado.
+   * pagamento). Validado na API - conjunto fechado.
    */
   outcome: PaySimulatedOutcome;
 }
@@ -49766,7 +49382,7 @@ export interface SocialTemplatesPageDto {
 /** Decisão diária do aquecimento: só documenta os valores, o fio é texto. */
 export type SocialWarmupDecision = "promoted" | "held" | "demoted" | "no_data";
 
-/** Pagamento a sócio (DTO de resposta). */
+/** Pagamento a sócio. */
 export interface SocioPaymentDto {
   /** Valor (decimal string). */
   amount: DecimalText;
@@ -49888,11 +49504,7 @@ export interface SplitProfileInputBody {
   rules: SplitProfileRuleBody[];
 }
 
-/**
- * Uma regra de divisão (linha filha de um perfil). Enums em SCREAMING_SNAKE,
- * o mesmo contrato de wire do `split_engine` - o gateway não
- * traduz, repassa cru ao serviço, que valida.
- */
+/** Uma regra de divisão (linha filha de um perfil). */
 export interface SplitProfileRuleBody {
   /** Categoria: `GATEWAY_FEE` | `PLATFORM_FEE` | `COMMISSION` | `TAX` | `RESERVE` | `ROYALTY`. */
   category: PaySplitCategory;
@@ -50017,7 +49629,7 @@ export interface StandardTemplateVersionDto {
   created_by: string;
   /** HTML como escrito no editor (vazio = o próprio `html_template`). */
   html_source: string;
-  /** HTML (MiniJinja), o que é enviado. */
+  /** HTML (Jinja), o que é enviado. */
   html_template: string;
   /** Snowflake. */
   id: string;
@@ -50029,7 +49641,7 @@ export interface StandardTemplateVersionDto {
   organization_id: string;
   /** Remetente escolhido (vazio = o padrão da chave). */
   sender_key: string;
-  /** Assunto (MiniJinja). */
+  /** Assunto (Jinja). */
   subject_template: string;
   /** Chave padrão. */
   template_key: string;
@@ -50248,12 +49860,7 @@ export interface StatementLineDto {
   reference_id: string | null;
   /** Origem da operação dona. */
   reference_kind: string;
-  /**
-   * Descrição legível do documento de origem (vazio = não resolvido).
-   *
-   * : sem isto a tela só tinha o par kind/id para escrever, e saía
-   * `Conta a receber #45165719855562752` para quem só quer ler o extrato.
-   */
+  /** Descrição legível do documento de origem (vazio = não resolvido). */
   reference_label: string;
   /** Saldo acumulado até esta linha (window function). */
   running_balance: DecimalText;
@@ -50349,10 +49956,7 @@ export interface StockAccountingConfigDto {
    * ela não usa. Faltando, a remessa fica visível na fila da E8.
    */
   interco_account_id: string | null;
-  /**
-   * As quatro contas do plano do `pay`. Ligar sem todas → FailedPrecondition
-   * (fail-closed): não dá para ligar a contabilidade pela metade.
-   */
+  /** As quatro contas do plano do `pay`. Ligar sem todas → FailedPrecondition: não dá para ligar a contabilidade pela metade. */
   inventory_account_id: string | null;
   /** Recurso ligado para a organização. */
   is_enabled: boolean;
@@ -50487,7 +50091,7 @@ export interface StockBinConsistencyDto {
   items: StockBinDivergenceDto[];
 }
 
-/** Divergência entre o saldo do depósito e a soma das posições (E13). */
+/** Divergência entre o saldo do depósito e a soma das posições. */
 export interface StockBinDivergenceDto {
   /** O que a soma das posições diz (string decimal). */
   binned_quantity: DecimalText;
@@ -50737,7 +50341,7 @@ export type StockCustomValue = string | boolean;
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * Entrada automática por DF-e (F7)
+ * Entrada automática por DF-e
  * ─────────────────────────────────────────────────────────────────────────────
  * A adesão de UMA organização ao recebimento automático.
  */
@@ -50893,7 +50497,7 @@ export interface StockLotDto {
   /** Identificador (Snowflake, em string). */
   id: string;
   /**
-   * Vencido não sai por venda (E5), só por perda. O front usa isto para
+   * Vencido não sai por venda, só por perda. O front usa isto para
    * separar as duas coisas na tela em vez de deixar o usuário tentar.
    */
   is_expired: boolean;
@@ -50953,10 +50557,7 @@ export interface StockMovementDto {
    * Valores: `not_applicable`, `pending`, `posted`, `failed`.
    */
   accounting_status: StockAccountingStatus;
-  /**
-   * De quais camadas saiu e a que custo - é o que torna o CMV auditável
-   * (invariante E4). Vazio numa entrada.
-   */
+  /** De quais camadas saiu e a que custo - é o que torna o CMV auditável. Vazio numa entrada. */
   allocations: StockMovementAllocationDto[];
   /**
    * ⚠️: `true` quer dizer "não sei", não "nenhuma". A lista vem
@@ -51018,7 +50619,7 @@ export interface StockMovementDto {
   origin_type: StockOriginType;
   /** Sempre positiva, SEMPRE na unidade base (o servidor já converteu). */
   quantity: DecimalText;
-  /** Preenchido quando este movimento estorna outro (E3). */
+  /** Preenchido quando este movimento estorna outro. */
   reverses_movement_id: string | null;
   /** Número de série; `null` quando o item não é serializado. */
   serial_id: string | null;
@@ -51111,7 +50712,7 @@ export interface StockPosBatchDto {
 /** Tipo do lote do PDV: só documenta os valores, o fio é texto. */
 export type StockPosBatchKind = "sale" | "return";
 
-/** Uma linha de devolução gravada, com o custo congelado (E20). */
+/** Uma linha de devolução gravada, com o custo congelado. */
 export interface StockPosReturnLineDto {
   /** Movimento de entrada que a devolução gerou. */
   entry_movement_id: string;
@@ -51859,7 +51460,7 @@ export interface StockSerialDto {
   status: StockSerialStatus;
   /** Variante (SKU) do catálogo. */
   variant_id: string;
-  /** Preenchido se e somente se a peça está em estoque (E9). */
+  /** Preenchido se e somente se a peça está em estoque. */
   warehouse_id: string | null;
 }
 
@@ -52324,7 +51925,7 @@ export type StockVehicleVinCondition = "normal" | "remarked";
  */
 export interface StockWarehouseDto {
   /**
-   * `none` ou `bins` (F12). É opt-in POR DEPÓSITO: quem não liga
+   * `none` ou `bins`. É opt-in POR DEPÓSITO: quem não liga
    * não vê diferença em nenhuma rota.
    */
   addressing_mode: StockAddressingMode;
@@ -52578,12 +52179,7 @@ export interface StuckProjectionsQuery {
   page_token?: string | null;
 }
 
-/**
- * Corpo de submissão de um título a um fluxo de aprovação.
- *
- * tenant_id NUNCA deve estar aqui - é injetado pelo gateway via
- * `RequestContext`. Quem submete é o member autenticado.
- */
+/** Corpo de submissão de um título a um fluxo de aprovação. Quem submete é o member autenticado. */
 export interface SubmitBody {
   /** Fluxo a executar (Snowflake decimal). */
   flow_id: string;
@@ -52675,8 +52271,7 @@ export interface SubscribeBody {
    * Cartão salvo a cobrar nos ciclos (Snowflake decimal).
    *
    * Obrigatório em plano de cartão e recusado nos demais: pix e boleto
-   * emitem instrumento novo a cada ciclo. Quem valida é o `pay` - o
-   * gateway não conhece o método do plano.
+   * emitem instrumento novo a cada ciclo.
    */
   saved_card_id?: string | null;
   /** Início da vigência (`YYYY-MM-DD`; ausente ⇒ hoje). */
@@ -52967,9 +52562,7 @@ export interface SuppressionsPageDto {
 }
 
 /**
- * Request body for `POST /v1/auth/session/organization`.
- *
- * Switches which organization the **backend session** is operating under. The
+ * Request body for `POST /v1/auth/session/organization`. The
  * tenant is never in the body - it comes from the session inside `iam`, so
  * no combination of inputs can point the switch at another tenant's org.
  */
@@ -52988,8 +52581,7 @@ export interface SwitchOrganizationResponse {
    * Vínculo do usuário nessa organização, reresolvido durante a troca.
    *
    * É o dado que muda de fato: o `member_id` é o que o RBAC usa a jusante,
-   * então ecoá-lo permite ao cliente confirmar que a troca surtiu efeito no
-   * backend, e não só na tela.
+   * então ecoá-lo permite ao cliente confirmar que a troca surtiu efeito na API, e não só na tela.
    */
   member_id: string;
   /** Organização que passou a valer na sessão. */
@@ -53251,7 +52843,7 @@ export interface TaxObligationUpdateBody {
   status: PayObligationStatus;
 }
 
-/** Alíquota fiscal (DTO de resposta). */
+/** Alíquota fiscal. */
 export interface TaxRateDto {
   /** Criação (RFC3339). */
   created_at: string;
@@ -53313,7 +52905,7 @@ export interface TaxSettingsRowDto {
   updated_at: string;
 }
 
-/** Template de email (DTO de resposta). */
+/** Template de email. */
 export interface TemplateDto {
   /** Criação (RFC3339). */
   created_at: string;
@@ -53330,7 +52922,7 @@ export interface TemplateDto {
    * Vazio = o HTML é o próprio `html_template`, e vazio no resumo da lista.
    */
   html_source: string;
-  /** Corpo HTML (MiniJinja, autoescape). */
+  /** Corpo HTML (Jinja, autoescape). */
   html_template: string;
   /** Snowflake. */
   id: string;
@@ -53345,7 +52937,7 @@ export interface TemplateDto {
    * = o padrão da chave, que vem em `default_sender_key`.
    */
   sender_key: string;
-  /** Assunto (MiniJinja). */
+  /** Assunto (Jinja). */
   subject_template: string;
   /** Chave lógica (única por tenant/org); resolvida pelo gatilho na Fase 1. */
   template_key: string;
@@ -53525,7 +53117,7 @@ export interface TicketPageDto {
   next_page_token: string;
 }
 
-/** Comentário em título financeiro (DTO). */
+/** Comentário em título financeiro. */
 export interface TitleCommentDto {
   /** Conteúdo textual. */
   content: string;
@@ -53654,7 +53246,7 @@ export interface TotpMethodSchema {
  */
 export interface TransferBody {
   /**
-   * Posição de **origem** no depósito de origem (F12). Ausente percorre a
+   * Posição de **origem** no depósito de origem. Ausente percorre a
    * rota.
    */
   from_bin_id?: string | null;
@@ -53689,7 +53281,7 @@ export interface TransferBody {
    */
   serial?: string | null;
   /**
-   * Posição de **destino** no depósito de destino (F12). Ausente cai em
+   * Posição de **destino** no depósito de destino. Ausente cai em
    * `NAO-ENDERECADO`.
    *
    * ⚠️ Origem e destino são resolvidos **separadamente**: a transferência
@@ -53834,7 +53426,7 @@ export interface UpdateAppClientBody {
 }
 
 /**
- * Corpo de **edição** de Fluxo de Aprovação (MA16).
+ * Corpo de **edição** de Fluxo de Aprovação.
  *
  * Todo campo é opcional: ausente = não mexe. Recriar era a única saída para
  * corrigir um fluxo, e o id novo não é o que as instâncias já submetidas
@@ -54074,7 +53666,7 @@ export interface UpdateCommentBody {
  */
 export interface UpdateCostCenterBody {
   /**
-   * Setor (C19). Ausente = mantém; **string vazia = desvincula**; id =
+   * Setor. Ausente = mantém; **string vazia = desvincula**; id =
    * vincula. Os três estados são distintos de propósito: sem o vazio não há
    * como desfazer um vínculo posto por engano, e vínculo errado desvia a
    * alçada de aprovação para o fluxo do setor errado sem avisar ninguém.
@@ -54146,7 +53738,7 @@ export interface UpdateDocumentMarkdown {
  */
 export interface UpdateFinancialAccountBody {
   /**
-   * Novo valor de `is_default`. O backend reatribui a flag de padrão
+   * Novo valor de `is_default`. A API reatribui a flag de padrão
    * garantindo unicidade.
    */
   is_default?: boolean | null;
@@ -54161,8 +53753,7 @@ export interface UpdateFlowBody {
   /**
    * A versão do desenho que o cliente leu (`current_version`). Presente, a gravação só acontece se ela ainda for a
    * corrente: outra pessoa que salvou o desenho no meio dá `409`
-   * `flow_version_conflict`, e nada muda. A repetição de uma gravação que
-   * já aconteceu devolve o fluxo. Ausente, a última gravação vence.
+   * `flow_version_conflict`, e nada muda. Ausente, a última gravação vence.
    *
    * ⚠️ A versão só anda quando o DESENHO muda: renomear ou ligar e desligar
    * não a movem.
@@ -54387,7 +53978,7 @@ export interface UpdateOrderItemBody {
  *
  * Atualiza campos de uma organização. O `organization_id` na URL identifica
  * o registro - não é aceito no corpo. Campos omitidos mantêm o valor atual
- * (o backend interpreta string vazia como "sem alteração").
+ * (a API interpreta string vazia como "sem alteração").
  */
 export interface UpdateOrganizationBody {
   /**
@@ -54409,7 +54000,7 @@ export interface UpdateOrganizationBody {
   /**
    * Nova organização-mãe (reparentar). Só aplicado quando `change_parent` é
    * `true`; nesse caso, vazio = mover para a raiz do tenant. Read-only de
-   * tenant: nunca aceito como tenant; o backend valida existência e ciclos.
+   * tenant: nunca aceito como tenant; a API valida existência e ciclos.
    */
   parent_organization_id?: string;
   /**
@@ -54473,7 +54064,7 @@ export interface UpdatePayableBody {
 }
 
 /**
- * Corpo de **edição** de Condição de pagamento (MA02).
+ * Corpo de **edição** de Condição de pagamento.
  *
  * Todo campo é opcional: ausente = não mexe. `installments` ausente mantém as
  * parcelas atuais - não existe "apagar as parcelas", porque condição sem
@@ -54570,10 +54161,6 @@ export interface UpdateProductBody {
  * 🚨 Ausente não é zero: `cubage_divisor` 0 desliga a cubagem e `is_active`
  * falso tira a tabela das cotações. Quem manda só o nome para renomear não
  * muda o preço de frete nenhum.
- *
- * As faixas não estão aqui de propósito: elas se trocam em bloco, por
- * `PUT /v1/shipping/rate-tables/{id}/bands`, porque a invariante que importa
- * (não sobreposição) é do conjunto.
  */
 export interface UpdateRateTableBody {
   /** Divisor de cubagem. Ausente = fica como está; **zero** = não cuba. */
@@ -54600,7 +54187,7 @@ export interface UpdateReceiptItemBody {
   /** Desconto incondicional declarado para esta linha. */
   discount_amount?: string | null;
   /**
-   * Frete **declarado para esta linha**, string decimal (F14).
+   * Frete **declarado para esta linha**, string decimal.
    *
    * Ausente ≠ `"0"`: ausente deixa o rateio decidir, e zero afirma que esta
    * linha não tem frete.
@@ -54633,8 +54220,6 @@ export interface UpdateReceiptItemBody {
  * Corpo de atualização parcial de Conta a Receber (PATCH semantics).
  *
  * Apenas campos mutáveis enquanto o título está em status `open` ou `partial`.
- * O backend rejeita updates em status terminal (`paid`, `canceled`, `refunded`)
- * com `FAILED_PRECONDITION` (412).
  */
 export interface UpdateReceivableBody {
   /**
@@ -54867,7 +54452,7 @@ export interface UploadHolderDocumentBody {
 
 /** Corpo de `PUT /v1/fiscal/csc` - cadastra/troca o CSC do emitente por ambiente. */
 export interface UpsertCscBody {
-  /** O segredo em si (16..=36 caracteres). Cifrado sob a KEK; jamais retorna. */
+  /** O segredo em si (16..=36 caracteres). Cifrado; jamais retorna. */
   csc: string;
   /** idCSC fornecido pela SEFAZ da UF (1..=999999; vai no QR sem zeros à esquerda). */
   csc_id: number;
@@ -55245,11 +54830,7 @@ export interface VaultFileCheck {
   warnings: string[];
 }
 
-/**
- * Um arquivo para conferir antes de guardar. Nada é guardado.
- *
- * ⚠️ `Debug` manual: `content_base64` e `password` nunca vão para log.
- */
+/** Um arquivo para conferir antes de guardar. Nada é guardado. */
 export interface VaultFileCheckBody {
   /**
    * O arquivo em base64 padrão (RFC 4648, com padding). Até 1 MiB depois de
@@ -55278,11 +54859,7 @@ export interface VaultFileCheckBody {
  */
 export type VaultFileDetected = "certificate" | "private_key" | "public_key" | "unknown";
 
-/**
- * A versão nova de um arquivo seguro.
- *
- * ⚠️ `Debug` manual: `content_base64` e `password` nunca vão para log.
- */
+/** A versão nova de um arquivo seguro. */
 export interface VaultFileReplaceBody {
   /**
    * O arquivo em base64 padrão (RFC 4648, com padding). Até 1 MiB depois de
@@ -55303,11 +54880,7 @@ export interface VaultFileReplaceBody {
 /** Tipo do arquivo seguro. */
 export type VaultFileType = "certificate" | "private_key" | "public_key" | "other";
 
-/**
- * Um arquivo novo num cofre de arquivos.
- *
- * ⚠️ `Debug` manual: `content_base64` e `password` nunca vão para log.
- */
+/** Um arquivo novo num cofre de arquivos. */
 export interface VaultFileUploadBody {
   /**
    * O arquivo em base64 padrão (RFC 4648, com padding). Até 1 MiB depois de
@@ -55481,11 +55054,7 @@ export interface VaultValue {
   version: number;
 }
 
-/**
- * Um valor novo num cofre de segredos.
- *
- * ⚠️ `Debug` manual: o `value` de um segredo nunca vai para log.
- */
+/** Um valor novo num cofre de segredos. */
 export interface VaultValueCreateBody {
   /** `variable` (aberto) ou `secret` (fechado). */
   kind: VaultValueKind;
@@ -55504,11 +55073,7 @@ export interface VaultValueCreateBody {
 /** Valor aberto ou fechado. */
 export type VaultValueKind = "variable" | "secret";
 
-/**
- * O valor novo de um segredo (rotação).
- *
- * ⚠️ `Debug` manual: o `value` de um segredo nunca vai para log.
- */
+/** O valor novo de um segredo (rotação). */
 export interface VaultValueRotateBody {
   /**
    * A versão do segredo lida antes de rotacionar. Com ela, repetir a mesma
@@ -55520,11 +55085,7 @@ export interface VaultValueRotateBody {
   value: string;
 }
 
-/**
- * O valor novo de uma variável.
- *
- * ⚠️ `Debug` manual, pelo mesmo cuidado dos corpos de segredo.
- */
+/** O valor novo de uma variável. */
 export interface VaultValueSetBody {
   /**
    * O `updated_at` do valor lido antes de editar. Com ele, a troca só
@@ -56700,13 +56261,7 @@ export interface WalletEntryPageDto {
   next_page_token: string;
 }
 
-/**
- * Opção de wallet pré-rotulada para seletores da UI (ex.: destino de baixa).
- *
- * Achata `(conta interna, wallet)` num par `id` + rótulo legível - espelha o
- * `WalletOptionDto` do `front`, evitando que
- * o browser cruze contas × wallets manualmente (eliminando o N+1).
- */
+/** Opção de wallet pré-rotulada para seletores da UI (ex.: destino de baixa). */
 export interface WalletOptionDto {
   /** Moeda ISO 4217 da wallet. */
   currency: string;
@@ -56729,7 +56284,7 @@ export interface WalletOptionDto {
   label: string;
   /**
    * Person (`iam`) dona da conta da wallet. Os checkouts de cobrança emitem
-   * com `beneficiary_person_id` (o backend resolve a wallet do provedor
+   * com `beneficiary_person_id` (a API resolve a wallet do provedor
    * ROTEADO - R2), então uma conta com carteira em N adquirentes aparece UMA
    * vez no seletor sem revelar qual PSP roda o pagamento.
    */
@@ -56787,13 +56342,7 @@ export interface WalletsInternalListDto {
   wallets: WalletOptionDto[];
 }
 
-/**
- * Lista paginada de wallets (envelope keyset).
- *
- * DTO local a este controller: o `WalletsListDto` antigo (em tinha a
- * forma `{ wallets }` e ainda é referenciado pelo registro do OpenAPI; este
- * substitui pela forma de envelope `{ items, next_page_token }`.
- */
+/** Lista paginada de wallets (envelope keyset). */
 export interface WalletsListDto {
   /** Wallets da página. */
   items: WalletDto[];
@@ -56890,12 +56439,7 @@ export interface WarmupStatusDto {
 
 /** Corpo da meta diária do aquecimento. */
 export interface WarmupTargetBody {
-  /**
-   * "Mensagens por dia (meta)", de 2 a 60.
-   *
-   * A faixa é regra do `social_media`, e não daqui: o gateway repassa, e
-   * o valor fora dela volta como erro de campo.
-   */
+  /** "Mensagens por dia (meta)", de 2 a 60. */
   daily_target: number;
 }
 

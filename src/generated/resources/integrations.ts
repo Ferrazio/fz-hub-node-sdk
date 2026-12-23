@@ -54,7 +54,7 @@ export class IntegrationsAiResource extends Resource {
   /**
    * Aceita um provedor externo.
    *
-   * OBSOLETO (#0000085): não decide mais a rota; use
+   * OBSOLETO: não decide mais a rota; use
    * `POST /v1/integrations/ai/consent`.
    *
    * A organização aceita que o dado saia para o provedor de fora. O aceite vale para todo uso e toda cadeia com modelo do provedor.

@@ -19,7 +19,7 @@ export class FleetResource extends Resource {
    * Repasse de um método da fila do domínio.
    *
    * A frota só deixa passar os métodos do tipo do agente e decodifica o
-   * protobuf antes de repassar.
+   * conteúdo binário antes de repassar.
    *
    * `POST /v1/fleet/agent/call` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -50,8 +50,7 @@ export class FleetResource extends Resource {
   /**
    * Um servidor entra na frota com um convite de uso único.
    *
-   * Sem sessão. O corpo vai cifrado para a chave estática da frota; o gateway
-   * não lê.
+   * Sem sessão.
    *
    * `POST /v1/fleet/join` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).

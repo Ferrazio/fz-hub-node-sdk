@@ -141,7 +141,7 @@ export class MailerSenderConfigResource extends Resource {
    *
    * Atua no escopo exato da sessão. É o mesmo que
    * `DELETE /v1/mailer/senders/contact`. Permissão
-   * `mailer.configuracoes.remetente.manage` aplicada na borda.
+   * `mailer.configuracoes.remetente.manage`.
    *
    * `DELETE /v1/mailer/sender-config`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -177,7 +177,7 @@ export class MailerSenderConfigResource extends Resource {
    * `GET /v1/mailer/senders/contact`, mantido para a tela que só conhece um
    * remetente. `found = false` sem nenhum outro remetente no escopo é o estado
    * em que o e-mail de negócio falha (`sender_not_configured`). Permissão
-   * `mailer.configuracoes.remetente.read` aplicada na borda.
+   * `mailer.configuracoes.remetente.read`.
    *
    * `GET /v1/mailer/sender-config`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -210,7 +210,7 @@ export class MailerSenderConfigResource extends Resource {
    * Grava no escopo exato da sessão, sem cascata na escrita: logado numa
    * organização, cria (ou substitui) a exceção dela sem mudar o tenant. É o
    * mesmo que `PUT /v1/mailer/senders/contact`. Permissão
-   * `mailer.configuracoes.remetente.manage` aplicada na borda.
+   * `mailer.configuracoes.remetente.manage`.
    *
    * `PUT /v1/mailer/sender-config`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -317,7 +317,7 @@ export class MailerSuppressionsResource extends Resource {
 export interface MailerTemplatesListQuery {
   /** Filtro por organização */
   organization_id?: string;
-  /** Tamanho da página (0/ausente = default do backend) */
+  /** Tamanho da página (0/ausente = padrão da API) */
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
@@ -342,8 +342,7 @@ export class MailerTemplatesResource extends Resource {
   /**
    * Cria um Template de email.
    *
-   * Retorna `201 Created` com o `TemplateDto`. tenant_id é injetado pelo gateway
-   * via `RequestContext` - nunca vem do body.
+   * Retorna `201 Created` com o `TemplateDto`.
    *
    * `POST /v1/mailer/templates`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -440,7 +439,7 @@ export class MailerTemplatesResource extends Resource {
    * Pré-visualiza um rascunho de template (não persiste).
    *
    * Renderiza os fragmentos com as variáveis de exemplo via o mesmo motor
-   * MiniJinja do worker, em modo **leniente**: variável faltando vira texto
+   * Jinja do worker, em modo **leniente**: variável faltando vira texto
    * vazio, para o editor mostrar o resultado enquanto as variáveis ainda não
    * foram preenchidas. Erro de sintaxe ou modelo caro demais sai `422`, com a
    * linha no texto, antes de salvar.
@@ -458,8 +457,7 @@ export class MailerTemplatesResource extends Resource {
   /**
    * Enfileira um disparo de **teste** de um template salvo.
    *
-   * Publica um `SendEmailMessage` na fila (`fz.mailer.email`); o worker resolve a
-   * `template_key`, renderiza e entrega. Retorna `202 Accepted` (assíncrono).
+   * Retorna `202 Accepted` (assíncrono).
    *
    * `POST /v1/mailer/templates/{key}/test`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).

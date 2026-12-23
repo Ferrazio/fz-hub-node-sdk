@@ -151,9 +151,7 @@ export class CheckoutResource extends Resource {
   /**
    * O `ask` do TLS sob demanda do Caddy. **Sem sessão.**
    *
-   * Só o status importa ao Caddy: `200` emite, qualquer outro recusa. Erro do
-   * serviço também recusa (fail-closed: certificado é recurso caro e com teto
-   * no emissor).
+   * Só o status importa ao Caddy: `200` emite, qualquer outro recusa.
    *
    * `GET /v1/checkout/public/tls-allow` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -473,8 +471,7 @@ export class CheckoutResource extends Resource {
    * **Sem sessão.**
    *
    * 🚨 **Não recebe dado pessoal nenhum**, e essa ausência é a decisão: a cesta nominal já sabe de quem é o cadastro, então não há documento a
-   * submeter - e sem entrada não há o que correlacionar. O oráculo que a
-   * combate fica inexprimível por construção, não por cuidado de redação.
+   * submeter - e sem entrada não há o que correlacionar.
    *
    * `POST /v1/checkout/public/checkouts/{token}/identify` (public route, sent without credentials)
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -509,17 +506,13 @@ export class CheckoutResource extends Resource {
   }
 
   /**
-   * Emite o desafio de prova de trabalho da borda anônima. **Sem sessão.**
+   * **Sem sessão.**
    *
    * Existe porque as escritas públicas do Checkout (código de posse, lead e
    * cupom) custam caro do lado de cá - sai e-mail ou WhatsApp para terceiro,
    * grava-se contato, chama-se o motor de cupom - e nada do lado de lá. A prova
    * inverte isso: o navegador paga alguns milhões de hashes por escrita, que o
    * comprador não sente e a varredura automatizada sim.
-   *
-   * 🚨 **Não recebe token, chave pública nem tenant, e a ausência é a decisão**:
-   * esta é a rota mais barata do serviço, e uma que lesse o token seria o melhor
-   * oráculo de "essa cesta existe?" que a plataforma teria ( `CH2`).
    *
    * ⚠️ O desafio serve **uma vez** e vence em minutos. Resolver um e reusá-lo na
    * escrita seguinte recusa igual a não ter resolvido nenhum.
@@ -698,10 +691,7 @@ export class CheckoutResource extends Resource {
    *
    * Existe porque quem digita um cupom precisa ver o valor novo **antes** de
    * clicar em pagar. Nada é consumido aqui: simular mil vezes não gasta o cupom
-   * de ninguém, e o resgate de verdade acontece no pagamento, contra a cesta.
-   *
-   * ⚠️ **Fail-open, ao contrário do pagamento**: motor fora do ar devolve `503`
-   * com `coupon_unavailable` e a cesta **segue pagável pelo valor cheio**. A
+   * de ninguém, e o resgate de verdade acontece no pagamento, contra a cesta. A
    * assimetria é deliberada - aqui nada foi prometido, e tirar a venda do ar por
    * causa de um desconto trocaria o problema pequeno pelo grande. No pagamento,
    * a tela já mostrou um total menor, e aí cobrar o cheio em silêncio é o erro
@@ -758,10 +748,7 @@ export class CheckoutResource extends Resource {
   /**
    * Cota o frete da cesta para o CEP digitado. **Sem sessão**.
    *
-   * Existe aqui, e não no módulo de entrega, porque lá **não há rota anônima de
-   * cotação** por decisão escrita: uma rota pública que cota frete é
-   * um raspador da tabela de preço do lojista, já que quem quiser o mapa inteiro
-   * de faixas basta varrer CEPs. O que passa por aqui é outra coisa: a cotação
+   * O que passa por aqui é outra coisa: a cotação
    * sai pelo **token de uma cesta**, com origem e volume já congelados por quem a
    * publicou, e quem chega só diz para onde.
    *
@@ -929,7 +916,7 @@ export class CheckoutResource extends Resource {
    * Gera ou gira o segredo do retorno assinado.
    *
    * O segredo novo (`rs_…`) volta só nesta resposta e invalida o anterior na
-   * hora. Guardado cifrado com a KEK do serviço.
+   * hora. Guardado cifrado.
    *
    * `POST /v1/checkout/return-secret/rotate`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -986,7 +973,7 @@ export class CheckoutResource extends Resource {
   /**
    * Grava a logo da loja no escopo da sessão.
    *
-   * O base64 é decodificado AQUI, na borda; o tipo e o teto são conferidos no
+   * O base64 é decodificado na chegada; o tipo e o teto são conferidos no
    * serviço, que lê o tipo dos primeiros bytes. SVG não é aceito: é documento
    * com script, e não imagem.
    *

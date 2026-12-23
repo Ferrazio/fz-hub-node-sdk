@@ -295,7 +295,7 @@ export class MfaResource extends Resource {
    * 2. `auth` validates the challenge token and the TOTP code.
    * 3. On success, `auth` promotes the pending session to a full session and returns the
    *  permanent opaque session token.
-   * 4. Gateway returns `200 OK` with the full session token: identical shape to a direct login.
+   * 4.
    *
    * Respostas:
    * - `200 OK`: `{ token, user_id, tenant_id, expires_in }`

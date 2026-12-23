@@ -1186,9 +1186,7 @@ export class SalesLocalServerResource extends Resource {
    * coleção do catálogo, assinada.
    *
    * A loja só lê o feed da coleção cuja marca mudou desde a última passada
-   * completa. O gateway acrescenta `local_module` com o módulo pago do tenant
-   * : o `catalog` devolve o escopo do servidor e não conhece
-   * entitlements. Sem como resolver o módulo, `503`: a loja guarda a última
+   * completa. Sem como resolver o módulo, `503`: a loja guarda a última
    * confirmação e a deixa envelhecer, sem trava falsa.
    *
    * `GET /v1/sales/local-servers/seq` (public route, sent without credentials)
@@ -1607,10 +1605,6 @@ export class SalesOrdersResource extends Resource {
   /**
    * Acrescenta uma linha.
    *
-   * Só o **orçamento** aceita mudança de linha (invariante VD1, imposta por
-   * trigger no banco): depois de virar venda, o documento é compromisso, e mexer
-   * nas linhas mudaria o valor de algo que já reservou estoque e gerou título.
-   *
    * A resposta é o documento inteiro, com os totais já recalculados.
    *
    * Com `Idempotency-Key`, a repetição do timeout devolve o
@@ -1656,8 +1650,7 @@ export class SalesOrdersResource extends Resource {
   /**
    * O orçamento vira venda.
    *
-   * **Sem corpo.** Não há data da venda nem autor a informar: o momento é do
-   * banco e o autor é o `RequestContext` que o gateway montou. Aceitar os dois do
+   * **Sem corpo.** Aceitar os dois do
    * cliente deixaria antedatar um negócio e atribuí-lo a outra pessoa.
    *
    * Recusa com `412` quando o documento está cancelado, não tem cliente
@@ -1682,8 +1675,7 @@ export class SalesOrdersResource extends Resource {
   /**
    * Cria o documento como **orçamento**.
    *
-   * Orçamento é proposta: **não segura estoque, não gera título e não emite
-   * nota** (invariante V2). É por isso que criar um é uma operação inteiramente
+   * É por isso que criar um é uma operação inteiramente
    * local, sem chamada a serviço nenhum.
    *
    * O preço de cada linha é resolvido agora e **congelado**: reajustar a tabela
@@ -1881,10 +1873,6 @@ export class SalesPriceListsResource extends Resource {
   /**
    * Lista com keyset.
    *
-   * Cada linha vem com SKU e nome da variante no mesmo `JOIN`: a alternativa
-   * seria a tela ler o cadastro item a item, que é onde a coluna aparece em
-   * branco quando um id não casa.
-   *
    * `GET /v1/sales/price-lists/{id}/prices`
    * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
@@ -1908,9 +1896,7 @@ export class SalesPriceListsResource extends Resource {
   /**
    * `DELETE /v1/sales/price-lists/{id}/prices/{variant_id}`.
    *
-   * Tira a variante da tabela. **Não afeta documento nenhum**: o preço que já foi
-   * para uma linha é cópia congelada (invariante V1), e é isso que impede um
-   * orçamento entregue ontem de mudar de valor hoje.
+   * Tira a variante da tabela.
    *
    * `DELETE /v1/sales/price-lists/{id}/prices/{variant_id}`
    * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).

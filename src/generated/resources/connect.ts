@@ -125,7 +125,6 @@ export class ConnectResource extends Resource {
    * Lista os projetos de uma organização do Azure DevOps pela conexão.
    *
    * Consulta o provedor na hora, com o token da conexão, e pagina pelo cursor.
-   * Nome de organização fora do formato para no gateway com 404, sem chamar o provedor.
    *
    * `GET /v1/connect/connections/{id}/ado/organizations/{org}/projects`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -175,9 +174,7 @@ export class ConnectResource extends Resource {
   /**
    * A volta do provedor. **Sem sessão.**
    *
-   * Quem chega aqui é o navegador vindo do Microsoft Entra. A pessoa, a
-   * organização e o tenant saem do login amarrado ao `state`, lá dentro, nunca
-   * de nada que o gateway leia. O destino do `303` vem da configuração do
+   * Quem chega aqui é o navegador vindo do Microsoft Entra. O destino do `303` vem da configuração do
    * serviço: esta rota não é redirecionador aberto. Ela só guarda o código e
    * entrega o bilhete; quem troca é `finish_connection`, com a sessão de
    * quem começou.

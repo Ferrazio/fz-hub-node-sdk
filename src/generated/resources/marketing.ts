@@ -1107,7 +1107,7 @@ export class MarketingIntelResource extends Resource {
   /**
    * A visão geral dos anúncios lidos.
    *
-   * Os números saem do serviço; a borda só traduz.
+   * Os números saem do serviço; a API só traduz.
    *
    * `GET /v1/marketing/intel/insights`
    * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
@@ -2088,7 +2088,7 @@ export class MarketingLeadsResource extends Resource {
    * Exporta a base (com o filtro da lista)
    * ou os inscritos de uma campanha, em CSV no formato do modelo.
    *
-   * Os bytes saem em fluxo, sem buffer no gateway: o serviço manda um cabeçalho
+   * Os bytes saem em fluxo, sem buffer na API: o serviço manda um cabeçalho
    * (linhas e colunas) e depois os pedaços, e o status só sai depois do
    * cabeçalho, que é quando o teto de 100 mil linhas já foi conferido.
    *
@@ -2574,10 +2574,7 @@ export class MarketingLeadsResource extends Resource {
    * orçamento do último ganho do lead: vazio, com a pessoa do
    * cadastro como cliente e o responsável do lead como vendedor.
    *
-   * Idempotente: o ganho que já tem orçamento devolve o lead como está. A borda
-   * cobra os dois módulos (`marketing` pelo prefixo e `stock` pela
-   * `COMPANION_MODULES`(super::entitlements::COMPANION_MODULES)) e a
-   * permissão de quem cria orçamento (`sales.create`).
+   * Idempotente: o ganho que já tem orçamento devolve o lead como está.
    *
    * `POST /v1/marketing/leads/{id}/quote`
    * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
