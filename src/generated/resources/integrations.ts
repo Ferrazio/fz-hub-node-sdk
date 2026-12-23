@@ -37,8 +37,10 @@ export class IntegrationsAiResource extends Resource {
   /**
    * Escolhe o modelo de um uso.
    *
-   * Escolha que deixa de valer (modelo desligado, provedor que vira externo)
-   * cai para o padrão da Ferrazio, sem erro.
+   * Escolher não é aceitar: o uso com dado do cliente só roda com o aceite
+   * único (`POST /v1/integrations/ai/consent`), conferido na hora de chamar o
+   * modelo. Escolha que deixa de valer (modelo desligado) cai para o padrão da
+   * Ferrazio, sem erro.
    *
    * `PUT /v1/integrations/ai/models/{purpose}`
    * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -49,25 +51,6 @@ export class IntegrationsAiResource extends Resource {
    */
   chooseAiModel(purpose: S.AiPurposeDto, body: S.ChooseAiModelBody, options?: RequestOptions): Promise<S.AiModelOptionDto> {
     return this._http.request({ method: 'PUT', path: `/v1/integrations/ai/models/${seg(purpose)}`, body, options });
-  }
-
-  /**
-   * Aceita um provedor externo.
-   *
-   * OBSOLETO: não decide mais a rota; use
-   * `POST /v1/integrations/ai/consent`.
-   *
-   * A organização aceita que o dado saia para o provedor de fora. O aceite vale para todo uso e toda cadeia com modelo do provedor.
-   * Provedor proprietário (não externo) não pede aceite (400).
-   *
-   * `POST /v1/integrations/ai/consents`
-   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
-   *
-   * @param body Request body.
-   * @param options Per-call overrides.
-   */
-  consentAiProvider(body: S.ConsentAiProviderBody, options?: RequestOptions): Promise<S.AiProviderOptionDto> {
-    return this._http.request({ method: 'POST', path: `/v1/integrations/ai/consents`, body, options });
   }
 
   /**
@@ -181,22 +164,6 @@ export class IntegrationsAiResource extends Resource {
    */
   revokeAi(options?: RequestOptions): Promise<S.AiConsentDto> {
     return this._http.request({ method: 'DELETE', path: `/v1/integrations/ai/consent`, options });
-  }
-
-  /**
-   * Retira o aceite.
-   *
-   * Os modelos do provedor saem de todas as cadeias na hora, sem apagar a
-   * cadeia salva; a rota cai no próximo degrau e, no fim, no padrão proprietário.
-   *
-   * `DELETE /v1/integrations/ai/consents/{provider_id}`
-   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
-   *
-   * @param providerId Id do provedor
-   * @param options Per-call overrides.
-   */
-  revokeAiProviderConsent(providerId: string, options?: RequestOptions): Promise<S.AiProviderOptionDto> {
-    return this._http.request({ method: 'DELETE', path: `/v1/integrations/ai/consents/${seg(providerId)}`, options });
   }
 }
 

@@ -1,2 +1,2 @@
 /** Version of this SDK, sent in the `User-Agent` header. */
-export const VERSION = '1.1.0';
+export const VERSION = '2.0.0';

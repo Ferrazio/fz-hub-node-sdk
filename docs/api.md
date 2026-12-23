@@ -1,7 +1,7 @@
 # Referência da API
 
 Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`).
-2557 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+2576 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
 
 ## fz.ai.agents
 
@@ -186,6 +186,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `listApps` | `GET /v1/auth/apps` | Lista os apps internos autorizados. |
 | `listClients`, `listClientsAll` | `GET /v1/auth/accountant/clients` | Lista os clientes do contador. |
 | `listConnections` | `GET /v1/auth/oauth/connections` | Lista as conexões de IA (clientes MCP) da organização. |
+| `listMyConnections` | `GET /v1/auth/oauth/connections/mine` | Lista as conexões de IA que a própria pessoa abriu. |
 | `login` | `POST /v1/auth/login` (pública) | Public route. |
 | `loginAlertNotMe` | `POST /v1/auth/login-alert/not-me` (pública) | Encerra na hora a sessão que o link "Não fui eu" do aviso de entrada aponta. |
 | `loginDomain` | `GET /v1/auth/login-domain` (pública) | Tenant dono do host do login. |
@@ -203,6 +204,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `register` | `POST /oauth/register` (pública) | Registro dinâmico de cliente MCP (RFC 7591), sem segredo. |
 | `revoke` | `POST /oauth/revoke` (pública) | Revoga o token e a conexão inteira dele (RFC 7009). |
 | `revokeConnection` | `DELETE /v1/auth/oauth/connections/{id}` | Revoga uma conexão de IA da organização. |
+| `revokeMyConnection` | `DELETE /v1/auth/oauth/connections/mine/{id}` | Desconecta uma IA que a própria pessoa conectou. |
 | `token` | `POST /oauth/token` (pública) | Troca o código (com PKCE) ou renova (rotação com detecção de reuso). |
 
 ## fz.billing
@@ -1787,7 +1789,6 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `acceptAi` | `POST /v1/integrations/ai/consent` | Aceita a I.A. pela organização. |
 | `chooseAiModel` | `PUT /v1/integrations/ai/models/{purpose}` | Escolhe o modelo de um uso. |
-| `consentAiProvider` | `POST /v1/integrations/ai/consents` | Aceita um provedor externo. |
 | `getAiChain` | `GET /v1/integrations/ai/chain` | A cadeia de reserva de um uso. |
 | `getAiConsent` | `GET /v1/integrations/ai/consent` | O aceite único da I.A. |
 | `listAiModelOptions` | `GET /v1/integrations/ai/models` | Os modelos de I.A. de cada uso. |
@@ -1795,7 +1796,6 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `putAiChain` | `PUT /v1/integrations/ai/chain` | Troca a cadeia de reserva de um uso. |
 | `putAllowedAiModels` | `PUT /v1/integrations/ai/models/{purpose}/allowed` | Os modelos permitidos num uso. |
 | `revokeAi` | `DELETE /v1/integrations/ai/consent` | Revoga o aceite único. |
-| `revokeAiProviderConsent` | `DELETE /v1/integrations/ai/consents/{provider_id}` | Retira o aceite. |
 
 ## fz.mailer.deliveries
 
@@ -2096,6 +2096,18 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `pushFoodMenu` | `POST /v1/marketplace/accounts/{id}/menu/push` | Pede o envio agora. |
 | `setFoodMenuSectionItems` | `PUT /v1/marketplace/accounts/{id}/menu/sections/{section_id}/items` | Troca os pratos da seção. |
 | `updateFoodMenuSection` | `PUT /v1/marketplace/accounts/{id}/menu/sections/{section_id}` | Troca nome, ordem e status. |
+
+## fz.mcp
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `executePlan` | `POST /v1/mcp/plans/{id}/execute` | Roda os passos aprovados. |
+| `getPlan` | `GET /v1/mcp/plans/{id}` | O plano proposto por uma I.A. de fora. |
+| `handle` | `POST /mcp` (pública) | O servidor MCP da plataforma (Streamable HTTP, sem sessão). |
+| `openPlan` | `POST /v1/mcp/plans/{id}/opened` | Registra que a pessoa abriu o plano. |
+| `refusePlan` | `POST /v1/mcp/plans/{id}/refuse` | Recusa o que falta do plano. |
+| `resourceMetadata` | `GET /.well-known/oauth-protected-resource/mcp` (pública) | Metadados do servidor MCP. |
+| `rootResourceMetadata` | `GET /.well-known/oauth-protected-resource` (pública) | Metadados do servidor MCP, na raiz. |
 
 ## fz.mfa
 
@@ -3027,6 +3039,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `addLiveItem` | `POST /v1/social/live-sessions/{id}/items` | Acrescenta uma peça do catálogo à live. |
 | `addNote` | `POST /v1/social/conversations/{id}/notes` | Anota algo na conversa, para a equipe. |
+| `adoptOrphanedContacts` | `POST /v1/social/contact-owners/adopt` | Dá a um membro os contatos sem responsável. |
 | `archiveConversation` | `PUT /v1/social/conversations/{id}/archive` | Arquiva a conversa **para quem pede**. |
 | `assignConversation` | `POST /v1/social/conversations/{id}/assign` | Diz quem está atendendo, ou transfere para uma equipe. |
 | `beginMetaLogin` | `POST /v1/social/connections/{id}/meta-login` | Abre o "Entrar com Facebook" da conexão. |
@@ -3039,18 +3052,22 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `createPost` | `POST /v1/social/posts` | Monta um post para uma ou mais conexões (Instagram, Página do Facebook), rascunho ou já agendado. |
 | `createPublicLink` | `POST /v1/social/connections/{id}/public-links` | Cria um link público de vínculo. |
 | `createTemplate` | `POST /v1/social/connections/{id}/templates` | Cadastra um template e o submete à análise do provider. |
+| `deleteAssignmentPolicy` | `DELETE /v1/social/assignment-policies/{scope_kind}/{scope_id}` | Apaga a regra de atendimento de um canal ou de uma unidade. |
 | `deleteConnection` | `DELETE /v1/social/connections/{id}` | Apaga o cadastro de uma conexão que nunca operou. |
 | `deleteInstagramSession` | `DELETE /v1/social/instagram-session/{account_id}` | Desconecta uma conta do Instagram da organização. |
 | `deleteLabel` | `DELETE /v1/social/labels/{id}` | Apaga uma etiqueta. |
 | `deleteNote` | `DELETE /v1/social/notes/{id}` | Apaga uma nota interna. |
+| `deleteOrganizationAssignmentPolicy` | `DELETE /v1/social/assignment-policies/organization` | Apaga a regra de atendimento da organização. |
 | `deleteQuickReply` | `DELETE /v1/social/quick-replies/{id}` | Apaga uma resposta pronta. |
 | `editNote` | `PATCH /v1/social/notes/{id}` | Edita uma nota interna. |
 | `endLiveSession` | `POST /v1/social/live-sessions/{id}/end` | Encerra a live. A faixa passa a mostrar `ended` e os comentários deixam de virar mensagem. |
 | `enrollWarmup` | `POST /v1/social/connections/{id}/warmup` | Coloca o número para aquecer. |
+| `findServiceSessionsByProtocol` | `GET /v1/social/service-sessions` | Procura um atendimento pelo protocolo. |
 | `finishMetaLogin` | `POST /v1/social/meta-logins/{id}/finish` | Termina o "Entrar com Facebook" com o bilhete da volta. |
 | `forwardMessage` | `POST /v1/social/messages/{id}/forward` | Encaminha uma mensagem para outra conversa. |
 | `getConnection` | `GET /v1/social/connections/{id}` | Uma conexão pelo id. |
 | `getConnectionInstagramLogin` | `GET /v1/social/connections/{id}/instagram-login/{login_id}` | O estado do login da conexão e a tela do navegador. |
+| `getContactOwner` | `GET /v1/social/conversations/{id}/contact-owner` | O responsável pelo contato de uma conversa. |
 | `getConversation` | `GET /v1/social/conversations/{id}` | Uma conversa pelo id. |
 | `getInstagramLogin` | `GET /v1/social/instagram-session/login/{id}` | O estado do login e a tela do navegador. |
 | `getLinkChallenge` | `GET /v1/social/connections/{id}/link` | O desafio corrente do vínculo. |
@@ -3067,10 +3084,13 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `inboxSla` | `GET /v1/social/inbox/sla` | O retrato de SLA da caixa de entrada. |
 | `leaveWarmup` | `DELETE /v1/social/connections/{id}/warmup` | Desliga o aquecimento e limpa a fila pendente dos dois lados. |
 | `linkContactPerson` | `POST /v1/social/conversations/{id}/person` | Liga o contato da conversa a uma pessoa do cadastro, ou cria a pessoa com o nome e o telefone do contato. |
+| `listAssignmentPolicies` | `GET /v1/social/assignment-policies` | As regras de atendimento da organização. |
 | `listConnectionEvents`, `listConnectionEventsAll` | `GET /v1/social/connections/{id}/events` | O histórico de status da conexão. |
 | `listConnectionHealth`, `listConnectionHealthAll` | `GET /v1/social/connections/{id}/health` | A saúde gravada dia a dia: decisão do aquecimento, degrau e motivo. |
 | `listConnections`, `listConnectionsAll` | `GET /v1/social/connections` | Lista as conexões do escopo. |
+| `listContactOwners`, `listContactOwnersAll` | `GET /v1/social/contact-owners` | A carteira de contatos da organização. |
 | `listConversations`, `listConversationsAll` | `GET /v1/social/conversations` | O inbox. |
+| `listConversationServiceSessions` | `GET /v1/social/conversations/{id}/service-sessions` | Os atendimentos de uma conversa, com o protocolo de cada um. |
 | `listInstagramSessions` | `GET /v1/social/instagram-session` | As contas do Instagram da organização: status e conta, nunca o cookie. |
 | `listInteractions`, `listInteractionsAll` | `GET /v1/social/interactions` | A fila de comentários. |
 | `listLabels` | `GET /v1/social/labels` | As etiquetas do tenant. |
@@ -3111,12 +3131,14 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `sendConnectionInstagramLoginInput` | `POST /v1/social/connections/{id}/instagram-login/{login_id}/input` | Cliques e teclas da pessoa, repassados ao navegador do login da conexão. |
 | `sendInstagramLoginInput` | `POST /v1/social/instagram-session/login/{id}/input` | Cliques e teclas da pessoa, repassados ao navegador. |
 | `sendMessage` | `POST /v1/social/conversations/{id}/messages` | Envia uma mensagem na conversa. |
+| `setAssignmentPolicy` | `PUT /v1/social/assignment-policies/{scope_kind}/{scope_id}` | Grava a regra de atendimento de um canal ou de uma unidade. |
 | `setConnectionCaps` | `PUT /v1/social/connections/{id}/caps` | Grava o teto do cliente e liga ou desliga a escala automática. |
 | `setConnectionService` | `PUT /v1/social/connections/{id}/service` | Grava o modo de atendimento da conexão. |
 | `setConnectionUsages` | `PUT /v1/social/connections/{id}/usages` | Troca os usos da conexão. |
 | `setConversationLabels` | `PUT /v1/social/conversations/{id}/labels` | Substitui as etiquetas da conversa. |
 | `setConversationStatus` | `POST /v1/social/conversations/{id}/status` | Encerra ou reabre a conversa. |
 | `setCurrentLiveItem` | `PUT /v1/social/live-sessions/{id}/current` | Escolhe a peça em destaque na faixa. |
+| `setOrganizationAssignmentPolicy` | `PUT /v1/social/assignment-policies/organization` | Grava a regra de atendimento da organização inteira. |
 | `setWarmupPaused` | `PUT /v1/social/connections/{id}/warmup/paused` | Suspende ou retoma a emissão sem sair do aquecimento. |
 | `setWarmupTarget` | `PUT /v1/social/connections/{id}/warmup/target` | Troca a meta diária do aquecimento ("Mensagens por dia (meta)"). |
 | `setWarmupWindow` | `PUT /v1/social/connections/{id}/warmup/window` | Escolhe a janela de horário do número no aquecimento, ou volta à padrão (corpo sem as duas pontas). |
@@ -3127,6 +3149,8 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `stream` | `GET /v1/social/inbox/stream` | Os avisos do inbox, em SSE. |
 | `submitTemplate` | `POST /v1/social/templates/{id}/submit` | Submete de novo um rascunho que não chegou ao provider. |
 | `suppressRecipient` | `POST /v1/social/suppressions` | Bloqueia um identificador. |
+| `transferContactOwner` | `PUT /v1/social/conversations/{id}/contact-owner` | Troca o responsável pelo contato de uma conversa. |
+| `transferContactPortfolio` | `POST /v1/social/contact-owners/transfer` | Passa a carteira inteira de um membro a outro. |
 | `unarchiveConversation` | `DELETE /v1/social/conversations/{id}/archive` | Devolve a conversa à caixa de quem pede. |
 | `unignoreConversation` | `DELETE /v1/social/conversations/{id}/ignore` | Devolve a conversa ignorada à caixa da equipe. |
 | `unlinkConnection` | `POST /v1/social/connections/{id}/unlink` | Desfaz o vínculo e apaga a credencial. |

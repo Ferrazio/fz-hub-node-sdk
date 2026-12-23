@@ -13,7 +13,10 @@ export interface AuthAuthorizeQuery {
   client_id?: string;
   /** Igual, byte a byte, a um dos `redirect_uris` do cliente. */
   redirect_uri?: string;
-  /** `docs:read` e/ou `docs:report`, separados por espaço. */
+  /**
+   * Os do servidor pedido em `resource`, separados por espaço: `docs:read`
+   * e `docs:report`, ou `platform:read` e `platform:execute`.
+   */
   scope?: string;
   /** Repassado como veio. */
   state?: string;
@@ -408,6 +411,20 @@ export class AuthResource extends Resource {
   }
 
   /**
+   * Lista as conexões de IA que a própria pessoa abriu.
+   *
+   * Só as vivas, na organização da sessão. As dos colegas não aparecem.
+   *
+   * `GET /v1/auth/oauth/connections/mine`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param options Per-call overrides.
+   */
+  listMyConnections(options?: RequestOptions): Promise<S.McpConnectionListDto> {
+    return this._http.request({ method: 'GET', path: `/v1/auth/oauth/connections/mine`, options });
+  }
+
+  /**
    * Public route.
    *
    * # Why 200 for MFA-required?
@@ -618,7 +635,7 @@ export class AuthResource extends Resource {
   /**
    * Metadados do servidor de autorização OAuth 2.1 (RFC 8414).
    *
-   * Público e estático: issuer, endpoints, escopos `docs:read` e `docs:report`,
+   * Público e estático: issuer, endpoints, escopos de `docs` e de `platform`,
    * PKCE só `S256`, cliente público (`none`), `iss` no retorno (RFC 9207) e
    * suporte a CIMD (o `client_id` pode ser a URL do documento do cliente).
    *
@@ -754,6 +771,21 @@ export class AuthResource extends Resource {
    */
   revokeConnection(id: string, options?: RequestOptions): Promise<void> {
     return this._http.request({ method: 'DELETE', path: `/v1/auth/oauth/connections/${seg(id)}`, responseType: 'void', options });
+  }
+
+  /**
+   * Desconecta uma IA que a própria pessoa conectou.
+   *
+   * Vale também para quem já perdeu a permissão de conectar.
+   *
+   * `DELETE /v1/auth/oauth/connections/mine/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id da conexão
+   * @param options Per-call overrides.
+   */
+  revokeMyConnection(id: string, options?: RequestOptions): Promise<void> {
+    return this._http.request({ method: 'DELETE', path: `/v1/auth/oauth/connections/mine/${seg(id)}`, responseType: 'void', options });
   }
 
   /**

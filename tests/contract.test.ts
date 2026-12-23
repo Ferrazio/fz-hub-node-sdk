@@ -165,7 +165,10 @@ async function check(path: string, verb: string, operation: Json): Promise<strin
   const secured = (operation.security ?? spec.security ?? []).length > 0;
   const authorization = headers.get('authorization');
   if (secured && authorization !== 'ApiKey fz_contract') problems.push(`authorization ${authorization}`);
-  if (!secured && authorization !== null) problems.push('credentials sent to a public route');
+  // `/mcp` declares the token of another app as a parameter: the value the caller passes may go, the client's own never.
+  const own = headerParams.find((param) => param.name.toLowerCase() === 'authorization');
+  const allowed = own ? `h-${own.name}` : null;
+  if (!secured && authorization !== allowed) problems.push('credentials sent to a public route');
   if (headers.get('x-organization-id') !== 'org-1') problems.push('organization header missing');
   for (const param of headerParams) {
     if (headers.get(param.name) !== `h-${param.name}`) problems.push(`header ${param.name} missing`);
